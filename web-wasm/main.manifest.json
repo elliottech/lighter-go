@@ -1,7 +1,7 @@
 {
   "protocol": 2,
-  "sourceCommit": "c8599ccac717b51f0593eafbf5ae0e1f6ea0b224",
-  "sourceTreeSha256": "7b8b712de075fd60314cb43b60f7a04aa46197cdfa4a8e2e2d01d1338d2ab33e",
+  "sourceCommit": "99f1c875658cd7a389fd83ae48bd26241f5eb136",
+  "sourceTreeSha256": "e29158cc42762e2fb88bfaee435f1bf80b6a827b28f8b7fd52c6ced9d797838d",
   "goVersion": "go1.26.8",
   "sha256": "6e8e8b04738794c575e59942a89036fe04b6a64601edf4d08337e283a7ba99b8",
   "exports": [
@@ -50,5 +50,5 @@
     "_selectClient"
   ],
   "runtimeSha256": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14",
-  "htmlSha256": "6f42163dcc2ddef5d0690480022d853c50525e0b8af06703a4702c760632e0a4"
+  "htmlSha256": "a2aaa72d74a32811f5fd2192eb6ba822b1a1229e6fc4ac846d98749f312a0fef"
 }

@@ -2,7 +2,7 @@
 <html>
 <head>
 <!-- Legacy WebViews need unsafe-eval for WASM; it also permits JS eval. Keep script hashes and resource restrictions. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-C0IbZh/e3J5sQcnpDlBw8V7JoFeVHBB9+t8s05Qhc64=' 'sha256-CijKOfxsL6yRNz/WjTSp7NHErJG+/KjJCrcGaGWioDc=' 'sha256-omfb2UZiFT2Uv1KOtPz/kpGvk1pt1Pzv6gt5U2W+Iyk=' 'wasm-unsafe-eval' 'unsafe-eval'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-C0IbZh/e3J5sQcnpDlBw8V7JoFeVHBB9+t8s05Qhc64=' 'sha256-CijKOfxsL6yRNz/WjTSp7NHErJG+/KjJCrcGaGWioDc=' 'sha256-NIw6WkH9Uq57vyB3bq10+TZy4ZXovakri6OAxoL8gfs=' 'wasm-unsafe-eval' 'unsafe-eval'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 </head>
 
 <body>
@@ -660,7 +660,7 @@
         rejectRequest(payload);
         return;
       }
-      const requiresIdentity = !['_createClient', '_createClientByPrv', '_lighterTest', '_resetClients'].includes(payload.function);
+      const requiresIdentity = !['_createClient', '_createClientByPrv', '_createECDSAClient', '_createECDSAClientByPrv', '_lighterTest', '_resetClients'].includes(payload.function);
       if (requiresIdentity && (!Number.isSafeInteger(payload.params[0]) ||
           !Number.isSafeInteger(payload.chainId) || payload.chainId < 0 || payload.chainId > 0xffffffff ||
           !Number.isSafeInteger(payload.apiKeyIndex) || payload.apiKeyIndex < 0 || payload.apiKeyIndex > 255)) {
@@ -687,7 +687,7 @@
           }
           const response = await methods.get(payload.function)(...payload.params);
           let result = typeof response === 'function' ? await response() : response;
-          if (['_createClient', '_createClientByPrv'].includes(payload.function) && result && 'prv' in result) {
+          if (['_createClient', '_createClientByPrv', '_createECDSAClient', '_createECDSAClientByPrv'].includes(payload.function) && result && 'prv' in result) {
             result = { ...result, prv: '' };
           }
           window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'executeResult', executeId: payload.executeId, result }));
