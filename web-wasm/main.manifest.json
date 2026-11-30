@@ -1,9 +1,9 @@
 {
   "protocol": 2,
-  "sourceCommit": "99f1c875658cd7a389fd83ae48bd26241f5eb136",
-  "sourceTreeSha256": "e29158cc42762e2fb88bfaee435f1bf80b6a827b28f8b7fd52c6ced9d797838d",
+  "sourceCommit": "abe998fb9a1d79f252d74f0b660867881d1e2d90",
+  "sourceTreeSha256": "91031e10704ae4cb877253ee7148a8f7e11414737f76ac4050365f3fc8662aca",
   "goVersion": "go1.26.8",
-  "sha256": "6e8e8b04738794c575e59942a89036fe04b6a64601edf4d08337e283a7ba99b8",
+  "sha256": "f6bdb169a0ae767f08bb6a2973ef419f602c8561900515d76314c9754756859e",
   "exports": [
     "_lighterTest",
     "_createClient",
@@ -50,5 +50,5 @@
     "_selectClient"
   ],
   "runtimeSha256": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14",
-  "htmlSha256": "a2aaa72d74a32811f5fd2192eb6ba822b1a1229e6fc4ac846d98749f312a0fef"
+  "htmlSha256": "31b59106b5ff59f435765f617e5fac9c6ba17454a5972b705e67196653c4065d"
 }
