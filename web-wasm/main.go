@@ -192,9 +192,11 @@ func signECDSAPubKeyTransaction(args []js.Value, revoke bool) any {
 	nonce := int64(checkedInt(args[2]))
 	// The expiry the wallet signed in the change pubkey body.
 	expiredAt := checkedExpiredAt(args[3])
-	apiKeyIndex := checkedUint8(0)
+	// Without an explicit index, sign for the client's own slot, as in the body from createECDSAClient.
+	var apiKeyIndex *uint8
 	if len(args) > 4 {
-		apiKeyIndex = checkedUint8(checkedInt(args[4]))
+		index := checkedUint8(checkedInt(args[4]))
+		apiKeyIndex = &index
 	}
 	return promiseResult(func(resolve js.Value) {
 		sdkClient := clients[accountIndex]
@@ -204,7 +206,7 @@ func signECDSAPubKeyTransaction(args []js.Value, revoke bool) any {
 		}
 		ops := new(TransactOpts)
 		ops.Nonce = &nonce
-		ops.ApiKeyIndex = &apiKeyIndex
+		ops.ApiKeyIndex = apiKeyIndex
 		ops.ExpiredAt = expiredAt
 		tx, err := sdkClient.GetChangeECDSAPubKeyTransaction(txInfo, ops, signedMessage)
 		if err != nil {
