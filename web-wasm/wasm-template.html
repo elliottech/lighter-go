@@ -85,7 +85,7 @@
         rejectRequest(payload);
         return;
       }
-      const requiresIdentity = !['_createClient', '_createClientByPrv', '_createECDSAClient', '_createECDSAClientByPrv', '_lighterTest', '_resetClients'].includes(payload.function);
+      const requiresIdentity = !['_createClient', '_createClientByPrv', '_createECDSAClient', '_createECDSAClientByPrv', '_lighterTest', '_resetClients', '_verifyStrategyServerCommand'].includes(payload.function);
       if (requiresIdentity && (!Number.isSafeInteger(payload.params[0]) ||
           !Number.isSafeInteger(payload.chainId) || payload.chainId < 0 || payload.chainId > 0xffffffff ||
           !Number.isSafeInteger(payload.apiKeyIndex) || payload.apiKeyIndex < 0 || payload.apiKeyIndex > 255)) {

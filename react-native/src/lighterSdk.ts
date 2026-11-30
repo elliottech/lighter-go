@@ -21,6 +21,7 @@ const identityFree = new Set([
   '_createECDSAClientByPrv',
   '_lighterTest',
   '_resetClients',
+  '_verifyStrategyServerCommand',
 ]);
 
 type SignerIdentity = { chainId: number; apiKeyIndex: number };
