@@ -9,6 +9,7 @@ import (
 	"syscall/js"
 	"time"
 
+	"github.com/elliottech/lighter-go/signer"
 	"github.com/elliottech/lighter-go/types/txtypes"
 	"github.com/ethereum/go-ethereum/common"
 )
@@ -22,10 +23,14 @@ func main() {
 
 	register("_createClient", CreateClient)
 	register("_createClientByPrv", CreateClientByPrv)
+	register("_createECDSAClient", CreateECDSAClient)
+	register("_createECDSAClientByPrv", CreateECDSAClientByPrv)
 
 	// Transactions
 	register("_signChangePubKey", SignChangePubKey)
 	register("_signRevokePubKey", SignRevokePubKey)
+	register("_signChangeECDSAPubKey", SignChangeECDSAPubKey)
+	register("_signRevokeECDSAPubKey", SignRevokeECDSAPubKey)
 	register("_signCreateSubAccount", SignCreateSubAccount)
 	register("_signCreatePublicPool", SignCreatePublicPool)
 	register("_signUpdatePublicPool", SignUpdatePublicPool)
@@ -46,6 +51,8 @@ func main() {
 	register("_getApproveIntegratorTransaction", GetApproveIntegratorTransaction)
 	register("_getChangePubKeyTransaction", GetChangePubKeyTransaction)
 	register("_getRevokePubKeyTransaction", GetRevokePubKeyTransaction)
+	register("_getChangeECDSAPubKeyTransaction", GetChangeECDSAPubKeyTransaction)
+	register("_getRevokeECDSAPubKeyTransaction", GetRevokeECDSAPubKeyTransaction)
 	register("_getTransferTransaction", GetTransferTransaction)
 	register("_getAirdropAllocationMessage", GetAirdropAllocationMessage)
 	register("_createAuthToken", CreateAuthToken)
@@ -63,6 +70,151 @@ func main() {
 }
 
 var clients = make(map[int64]*LightClient)
+
+func CreateECDSAClient(this js.Value, args []js.Value) any {
+	return createECDSAClient(args, false)
+}
+
+func CreateECDSAClientByPrv(this js.Value, args []js.Value) any {
+	return createECDSAClient(args, true)
+}
+
+func createECDSAClient(args []js.Value, privateKey bool) any {
+	material := checkedString(args[0])
+	chainId := checkedUint32(checkedInt(args[1]))
+	accountIndex := int64(checkedInt(args[2]))
+	nonce := int64(checkedInt(args[3]))
+	// The expiry the wallet signs in the returned change pubkey body.
+	expiredAt := checkedExpiredAt(args[4])
+	apiKeyIndex := checkedUint8(checkedInt(args[5]))
+	skipNonce := len(args) > 6 && checkedBool(args[6])
+	return promiseResult(func(resolve js.Value) {
+		var sdkClient *LightClient
+		var err error
+		if privateKey {
+			sdkClient, err = NewECDSALightClientByPrv(material, chainId)
+		} else {
+			sdkClient, err = NewECDSALightClient(material, chainId)
+		}
+		if err != nil {
+			resolve.Invoke(errToJson(err))
+			return
+		}
+		sdkClient.SetAccountIndex(accountIndex)
+		sdkClient.SetApiKeyIndex(apiKeyIndex)
+		sdkClient.SetSkipNonce(skipNonce)
+		pub := sdkClient.KeyManager().PubKeyBytes()
+		txInfo := ChangeECDSAPubKeyReqFromBytes(pub)
+		ops := &TransactOpts{Nonce: &nonce, ExpiredAt: expiredAt}
+		txnBody, err := sdkClient.GenerateChangeECDSAPubKeySignBody(txInfo, ops)
+		if err != nil {
+			resolve.Invoke(errToJson(err))
+			return
+		}
+		installClient(accountIndex, sdkClient)
+
+		response := map[string]any{
+			"success":       sdkClient != nil,
+			"pk":            common.Bytes2Hex(pub[:]),
+			"prv":           common.Bytes2Hex(sdkClient.KeyManager().PrvKeyBytes()),
+			"pubKeySuccess": true,
+			"body":          txnBody,
+		}
+
+		resolve.Invoke(response)
+	})
+}
+
+func GetChangeECDSAPubKeyTransaction(this js.Value, args []js.Value) any {
+	return getECDSAPubKeyTransaction(args, false)
+}
+
+func GetRevokeECDSAPubKeyTransaction(this js.Value, args []js.Value) any {
+	return getECDSAPubKeyTransaction(args, true)
+}
+
+func getECDSAPubKeyTransaction(args []js.Value, revoke bool) any {
+	accountIndex := int64(checkedInt(args[0]))
+	if clients[accountIndex] == nil {
+		return errPromise(fmt.Errorf("client is not created for the account index %d", accountIndex))
+	}
+
+	nonce := int64(checkedInt(args[1]))
+	expiredAt := checkedExpiredAt(args[2])
+	apiKeyIndex := checkedUint8(checkedInt(args[3]))
+
+	return promiseResult(func(resolve js.Value) {
+		sdkClient := clients[accountIndex]
+		txInfo := ChangeECDSAPubKeyReqFromBytes(sdkClient.KeyManager().PubKeyBytes())
+		if revoke {
+			txInfo = &ChangeECDSAPubKeyReq{PubKey: [33]byte{0x02}}
+		}
+		ops := new(TransactOpts)
+		ops.Nonce = &nonce
+		ops.ApiKeyIndex = &apiKeyIndex
+		ops.ExpiredAt = expiredAt
+		txnBody, err := sdkClient.GenerateChangeECDSAPubKeySignBody(txInfo, ops)
+		if err != nil {
+			resolve.Invoke(errToJson(err))
+			return
+		}
+
+		response := map[string]any{
+			"success":       sdkClient != nil,
+			"pk":            common.Bytes2Hex(txInfo.PubKey[:]),
+			"pubKeySuccess": true,
+			"body":          txnBody,
+		}
+
+		resolve.Invoke(response)
+	})
+}
+
+func SignChangeECDSAPubKey(this js.Value, args []js.Value) any {
+	return signECDSAPubKeyTransaction(args, false)
+}
+
+func SignRevokeECDSAPubKey(this js.Value, args []js.Value) any {
+	return signECDSAPubKeyTransaction(args, true)
+}
+
+func signECDSAPubKeyTransaction(args []js.Value, revoke bool) any {
+	accountIndex := int64(checkedInt(args[0]))
+	if clients[accountIndex] == nil {
+		return errPromise(fmt.Errorf("client is not created for the account index %d", accountIndex))
+	}
+
+	signedMessage := string(checkedString(args[1]))
+	if !strings.HasPrefix(signedMessage, "0x") {
+		signedMessage = "0x" + signedMessage
+	}
+
+	nonce := int64(checkedInt(args[2]))
+	// The expiry the wallet signed in the change pubkey body.
+	expiredAt := checkedExpiredAt(args[3])
+	apiKeyIndex := checkedUint8(0)
+	if len(args) > 4 {
+		apiKeyIndex = checkedUint8(checkedInt(args[4]))
+	}
+	return promiseResult(func(resolve js.Value) {
+		sdkClient := clients[accountIndex]
+		txInfo := ChangeECDSAPubKeyReqFromBytes(sdkClient.KeyManager().PubKeyBytes())
+		if revoke {
+			txInfo = &ChangeECDSAPubKeyReq{PubKey: [33]byte{0x02}}
+		}
+		ops := new(TransactOpts)
+		ops.Nonce = &nonce
+		ops.ApiKeyIndex = &apiKeyIndex
+		ops.ExpiredAt = expiredAt
+		tx, err := sdkClient.GetChangeECDSAPubKeyTransaction(txInfo, ops, signedMessage)
+		if err != nil {
+			resolve.Invoke(errToJson(err))
+			return
+		}
+
+		resolve.Invoke(getTxResponse(tx, sdkClient.ChainId()))
+	})
+}
 
 func LighterTest(this js.Value, args []js.Value) any {
 	return js.Global().Get("Promise").Call("resolve", "Hello, World!")
@@ -1182,9 +1334,6 @@ func CreateAuthToken(this js.Value, args []js.Value) any {
 // The prefix keeps a command signature from ever matching an auth token or another signed message.
 const strategyServerCommandPrefix = "lighter-strategy-server-command:v1:"
 
-// TODO: add ECDSA after merging https://github.com/elliottech/lighter-go/pull/107
-const strategyServerKeyTypeSchnorr uint8 = 0
-
 // Messages are hashed in zero-padded 8-byte chunks, so a NUL would let two payloads share a hash.
 func strategyServerCommand(payload string) string {
 	if strings.ContainsRune(payload, 0) {
@@ -1213,7 +1362,7 @@ func SignStrategyServerCommand(this js.Value, args []js.Value) any {
 
 func VerifyStrategyServerCommand(this js.Value, args []js.Value) any {
 	keyType := checkedUint8(checkedInt(args[0]))
-	if keyType != strategyServerKeyTypeSchnorr {
+	if keyType != signer.KeyTypeSchnorr && keyType != signer.KeyTypeECDSA {
 		panic(argumentError("unsupported key type"))
 	}
 	publicKey := checkedString(args[1])
@@ -1221,7 +1370,7 @@ func VerifyStrategyServerCommand(this js.Value, args []js.Value) any {
 	signature := checkedString(args[3])
 	return promiseResult(func(resolve js.Value) {
 		resolve.Invoke(map[string]any{
-			"valid": verifyMessage(publicKey, command, signature) == nil,
+			"valid": verifyMessage(keyType, publicKey, command, signature) == nil,
 		})
 	})
 }

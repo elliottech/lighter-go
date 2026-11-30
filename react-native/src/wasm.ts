@@ -4,7 +4,8 @@ export type WasmExecutorArgs = {
   /**
    * Signer identity the page selects before running any function that takes
    * an account index. Required for everything except `_createClient`,
-   * `_createClientByPrv`, `_lighterTest` and `_resetClients`.
+   * `_createClientByPrv`, `_createECDSAClient`, `_createECDSAClientByPrv`,
+   * `_lighterTest` and `_resetClients`.
    */
   chainId?: number;
   apiKeyIndex?: number;

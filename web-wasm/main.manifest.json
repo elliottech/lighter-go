@@ -1,15 +1,19 @@
 {
   "protocol": 2,
-  "sourceCommit": "3e27e4c2ccf89721c3728e2ab652437a15751f9b",
-  "sourceTreeSha256": "b8b2f05758ec227a3a1ddf8800db531f4f08acc9ace25a526a5ab76289846126",
+  "sourceCommit": "99f1c875658cd7a389fd83ae48bd26241f5eb136",
+  "sourceTreeSha256": "e29158cc42762e2fb88bfaee435f1bf80b6a827b28f8b7fd52c6ced9d797838d",
   "goVersion": "go1.26.8",
-  "sha256": "b7459a34e86397737228cd76410c1ca84bd6b746d6273be5a2dc137d849c9fe2",
+  "sha256": "6e8e8b04738794c575e59942a89036fe04b6a64601edf4d08337e283a7ba99b8",
   "exports": [
     "_lighterTest",
     "_createClient",
     "_createClientByPrv",
+    "_createECDSAClient",
+    "_createECDSAClientByPrv",
     "_signChangePubKey",
     "_signRevokePubKey",
+    "_signChangeECDSAPubKey",
+    "_signRevokeECDSAPubKey",
     "_signCreateSubAccount",
     "_signCreatePublicPool",
     "_signUpdatePublicPool",
@@ -30,6 +34,8 @@
     "_getApproveIntegratorTransaction",
     "_getChangePubKeyTransaction",
     "_getRevokePubKeyTransaction",
+    "_getChangeECDSAPubKeyTransaction",
+    "_getRevokeECDSAPubKeyTransaction",
     "_getTransferTransaction",
     "_getAirdropAllocationMessage",
     "_createAuthToken",
@@ -44,5 +50,5 @@
     "_selectClient"
   ],
   "runtimeSha256": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14",
-  "htmlSha256": "4e60e4cc0425d39eb81f779453b29abe7010ec4024ca9be1c2185005800b2a50"
+  "htmlSha256": "a2aaa72d74a32811f5fd2192eb6ba822b1a1229e6fc4ac846d98749f312a0fef"
 }
