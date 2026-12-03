@@ -19,11 +19,14 @@ import (
 	schnorr "github.com/elliottech/poseidon_crypto/signature/schnorr"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/hexutil"
+	"github.com/ethereum/go-ethereum/crypto"
 )
 
 const (
 	defaultExpireTime = time.Minute*10 - time.Second
 )
+
+var errExpiredAtRequired = errors.New("expired at is required for an ecdsa change pubkey")
 
 type LightClient struct {
 	chainId      uint32
@@ -86,6 +89,22 @@ func NewLightClientByPrv(prv string, chainId uint32) (*LightClient, error) {
 	}, nil
 }
 
+func NewECDSALightClient(seed string, chainId uint32) (*LightClient, error) {
+	key, err := signer.NewECDSAKeyManagerFromSeed(strings.TrimPrefix(seed, "0x"))
+	if err != nil {
+		return nil, err
+	}
+	return &LightClient{chainId: chainId, keyManager: key}, nil
+}
+
+func NewECDSALightClientByPrv(prv string, chainId uint32) (*LightClient, error) {
+	key, err := signer.NewECDSAKeyManager(strings.TrimPrefix(prv, "0x"))
+	if err != nil {
+		return nil, err
+	}
+	return &LightClient{chainId: chainId, keyManager: key}, nil
+}
+
 func (c *LightClient) SetAccountIndex(accountIndex int64) {
 	c.accountIndex = &accountIndex
 }
@@ -140,6 +159,23 @@ func (c *LightClient) GenerateChangePubKeySignBody(txData *ChangePubKeyReq, ops 
 		return "", err
 	}
 	return txInfo.GetL1SignatureBody(), nil
+}
+
+// The wallet signs the expiry, so the caller picks it and passes the same value when building the tx.
+func (c *LightClient) GenerateChangeECDSAPubKeySignBody(txData *ChangeECDSAPubKeyReq, ops *TransactOpts) (string, error) {
+	if ops == nil || ops.ExpiredAt <= 0 {
+		return "", errExpiredAtRequired
+	}
+	ops, err := c.FullFillDefaultOps(ops)
+	if err != nil {
+		return "", err
+	}
+
+	txInfo, err := ConstructChangeECDSAPubKeyTx(c.keyManager, c.chainId, txData, ops)
+	if err != nil {
+		return "", err
+	}
+	return txInfo.GetL1SignatureBody(c.chainId), nil
 }
 
 func (c *LightClient) GenerateTransferSignBody(txData *TransferTxReq, ops *TransactOpts) (string, error) {
@@ -228,6 +264,37 @@ func (c *LightClient) GetChangePubKeyTransaction(tx *ChangePubKeyReq, ops *Trans
 		return nil, err
 	}
 
+	return txInfo, nil
+}
+
+func (c *LightClient) GetChangeECDSAPubKeyTransaction(tx *ChangeECDSAPubKeyReq, ops *TransactOpts, signatureList ...string) (*txtypes.L2ChangeECDSAPubKeyTxInfo, error) {
+	if c.keyManager == nil {
+		return nil, fmt.Errorf("key manager is nil")
+	}
+
+	if ops == nil || ops.ExpiredAt <= 0 {
+		return nil, errExpiredAtRequired
+	}
+	ops, err := c.FullFillDefaultOps(ops)
+	if err != nil {
+		return nil, err
+	}
+
+	txInfo, err := ConstructChangeECDSAPubKeyTx(c.keyManager, c.chainId, tx, ops)
+	if err != nil {
+		return nil, err
+	}
+
+	signature := ""
+	if len(signatureList) == 0 {
+		return nil, errors.New("signature is expected to be passed")
+	} else if len(signatureList) == 1 {
+		signature = signatureList[0]
+	} else {
+		return nil, errors.New("multiple signatures provided")
+	}
+
+	txInfo.L1Sig = signature
 	return txInfo, nil
 }
 
@@ -422,6 +489,22 @@ func (c *LightClient) GetBinaryOptionsOperatorSettleMarketTransaction(tx *Binary
 	return ConstructBinaryOptionsOperatorSettleMarketTx(c.keyManager, c.chainId, tx, ops)
 }
 
+func (c *LightClient) SignMessage(message string) (string, error) {
+	switch keyType := c.keyManager.KeyType(); keyType {
+	case signer.KeyTypeSchnorr:
+		return c.signMessageSchnorr(message)
+	case signer.KeyTypeECDSA:
+		return c.signMessageECDSA(message)
+	default:
+		return "", fmt.Errorf("unsupported key type: %d", keyType)
+	}
+}
+
+func (c *LightClient) signMessageECDSA(message string) (string, error) {
+	signature, err := c.keyManager.Sign([]byte(message), p2.NewPoseidon2())
+	return common.Bytes2Hex(signature), err
+}
+
 func hashMessage(message string) ([]byte, error) {
 	msgInField, err := g.ArrayFromCanonicalLittleEndianBytes([]byte(message))
 	if err != nil {
@@ -430,9 +513,8 @@ func hashMessage(message string) ([]byte, error) {
 	return p2.HashToQuinticExtension(msgInField).ToLittleEndianBytes(), nil
 }
 
-// Checks a SignMessage signature against an API public key.
-// TODO: add ECDSA after merging https://github.com/elliottech/lighter-go/pull/107
-func verifyMessage(publicKeyHex, message, signatureHex string) error {
+// Checks a SignMessage signature of the given key type against an API public key.
+func verifyMessage(keyType uint8, publicKeyHex, message, signatureHex string) error {
 	publicKey, err := hex.DecodeString(strings.TrimPrefix(publicKeyHex, "0x"))
 	if err != nil {
 		return fmt.Errorf("invalid public key hex: %w", err)
@@ -441,14 +523,35 @@ func verifyMessage(publicKeyHex, message, signatureHex string) error {
 	if err != nil {
 		return fmt.Errorf("invalid signature hex: %w", err)
 	}
-	msgHash, err := hashMessage(message)
-	if err != nil {
-		return err
+	switch keyType {
+	case signer.KeyTypeSchnorr:
+		msgHash, err := hashMessage(message)
+		if err != nil {
+			return err
+		}
+		return schnorr.Validate(publicKey, msgHash, signature)
+	case signer.KeyTypeECDSA:
+		return verifyMessageECDSA(publicKey, message, signature)
+	default:
+		return fmt.Errorf("unsupported key type: %d", keyType)
 	}
-	return schnorr.Validate(publicKey, msgHash, signature)
 }
 
-func (c *LightClient) SignMessage(message string) (string, error) {
+// The ECDSA signer signs the personal_sign digest of the raw message, as 64-byte r || s.
+func verifyMessageECDSA(publicKey []byte, message string, signature []byte) error {
+	if len(publicKey) != signer.ECDSACompressedPubKeyLength {
+		return fmt.Errorf("invalid ecdsa public key length: %d", len(publicKey))
+	}
+	if len(signature) != signer.ECDSASignatureLength {
+		return errors.New("invalid ecdsa signature")
+	}
+	if !crypto.VerifySignature(publicKey, signer.ECDSASigningHash([]byte(message)), signature) {
+		return errors.New("invalid ecdsa signature")
+	}
+	return nil
+}
+
+func (c *LightClient) signMessageSchnorr(message string) (string, error) {
 	msgHash, err := hashMessage(message)
 	if err != nil {
 		return "", err
@@ -476,6 +579,8 @@ func getTxResponse(tx interface{}, lighterChainId uint32) map[string]any {
 	var hash []byte
 	switch t := tx.(type) {
 	case *txtypes.L2ChangePubKeyTxInfo:
+		hash, err = t.Hash(lighterChainId)
+	case *txtypes.L2ChangeECDSAPubKeyTxInfo:
 		hash, err = t.Hash(lighterChainId)
 	case *txtypes.L2CreateSubAccountTxInfo:
 		hash, err = t.Hash(lighterChainId)

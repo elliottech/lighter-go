@@ -14,7 +14,15 @@ const explicitKeyPosition: Record<string, number> = {
   _signApproveIntegrator: 3,
 };
 
-const identityFree = new Set(['_createClient', '_createClientByPrv', '_lighterTest', '_resetClients']);
+const identityFree = new Set([
+  '_createClient',
+  '_createClientByPrv',
+  '_createECDSAClient',
+  '_createECDSAClientByPrv',
+  '_lighterTest',
+  '_resetClients',
+  '_verifyStrategyServerCommand',
+]);
 
 type SignerIdentity = { chainId: number; apiKeyIndex: number };
 const identities = new Map<number, SignerIdentity>();

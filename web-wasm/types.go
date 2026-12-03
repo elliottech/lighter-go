@@ -12,6 +12,7 @@ import (
 	p2 "github.com/elliottech/poseidon_crypto/hash/poseidon2_goldilocks"
 	schnorr "github.com/elliottech/poseidon_crypto/signature/schnorr"
 	ethCommon "github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/crypto"
 )
 
 type TransactOpts struct {
@@ -54,6 +55,16 @@ func (ops *TransactOpts) L2TxAttributes() txtypes.L2TxAttributes {
 
 type ChangePubKeyReq struct {
 	PubKey [40]byte
+}
+
+type ChangeECDSAPubKeyReq struct {
+	PubKey [33]byte
+}
+
+func ChangeECDSAPubKeyReqFromBytes(b []byte) *ChangeECDSAPubKeyReq {
+	var req ChangeECDSAPubKeyReq
+	copy(req.PubKey[:], b)
+	return &req
 }
 
 type ApproveIntegratorTxReq struct {
@@ -219,7 +230,18 @@ func ConvertChangePubKeyTx(tx *ChangePubKeyReq, ops *TransactOpts) *txtypes.L2Ch
 	return &txtypes.L2ChangePubKeyTxInfo{
 		AccountIndex:   *ops.FromAccountIndex,
 		ApiKeyIndex:    *ops.ApiKeyIndex,
-		PubKey:         tx.PubKey[:],
+		PubKey:         tx.PubKey,
+		ExpiredAt:      ops.ExpiredAt,
+		Nonce:          *ops.Nonce,
+		L2TxAttributes: ops.L2TxAttributes(),
+	}
+}
+
+func ConvertChangeECDSAPubKeyTx(tx *ChangeECDSAPubKeyReq, ops *TransactOpts) *txtypes.L2ChangeECDSAPubKeyTxInfo {
+	return &txtypes.L2ChangeECDSAPubKeyTxInfo{
+		AccountIndex:   *ops.FromAccountIndex,
+		ApiKeyIndex:    *ops.ApiKeyIndex,
+		PubKey:         tx.PubKey,
 		ExpiredAt:      ops.ExpiredAt,
 		Nonce:          *ops.Nonce,
 		L2TxAttributes: ops.L2TxAttributes(),
@@ -487,13 +509,44 @@ func ConstructChangePubKeyTx(key signer.KeyManager, lighterChainId uint32, tx *C
 	convertedTx.SignedHash = ethCommon.Bytes2Hex(msgHash)
 	convertedTx.Sig = signature
 
-	if !IsZeroByteSlice(convertedTx.PubKey) {
+	if !IsZeroByteSlice(convertedTx.PubKey[:]) {
 		pk := key.PubKeyBytes()
 		msgHash, _ := convertedTx.Hash(lighterChainId)
 
-		if err := schnorr.Validate(pk[:], msgHash, convertedTx.Sig); err != nil {
+		if err := schnorr.Validate(pk, msgHash, convertedTx.Sig); err != nil {
 			return nil, fmt.Errorf("failed to validate signature. error: %v", err)
 		}
+	}
+	return convertedTx, nil
+}
+
+func ConstructChangeECDSAPubKeyTx(key signer.KeyManager, lighterChainId uint32, tx *ChangeECDSAPubKeyReq, ops *TransactOpts) (*txtypes.L2ChangeECDSAPubKeyTxInfo, error) {
+	convertedTx := ConvertChangeECDSAPubKeyTx(tx, ops)
+	err := convertedTx.Validate()
+	if err != nil {
+		return nil, err
+	}
+
+	msgHash, err := convertedTx.Hash(lighterChainId)
+	if err != nil {
+		return nil, err
+	}
+
+	if key.KeyType() != signer.KeyTypeECDSA {
+		return nil, fmt.Errorf("invalid key type: expected ECDSA")
+	}
+
+	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	if err != nil {
+		return nil, err
+	}
+
+	convertedTx.SignedHash = ethCommon.Bytes2Hex(msgHash)
+	convertedTx.Sig = signature
+
+	if !txtypes.IsZeroECDSAPubKey(convertedTx.PubKey) &&
+		!crypto.VerifySignature(convertedTx.PubKey[:], signer.ECDSASigningHash(msgHash), convertedTx.Sig) {
+		return nil, fmt.Errorf("failed to validate ecdsa signature")
 	}
 	return convertedTx, nil
 }

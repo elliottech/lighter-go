@@ -73,6 +73,15 @@ func checkedInt(v js.Value) int {
 	return int(n)
 }
 
+// Expiry in unix milliseconds. Anything below 2001 is another argument in its place, e.g. an api key index.
+func checkedExpiredAt(v js.Value) int64 {
+	expiredAt := int64(checkedInt(v))
+	if expiredAt < 1_000_000_000_000 {
+		panic(argumentError("expected expiredAt in unix milliseconds"))
+	}
+	return expiredAt
+}
+
 func checkedString(v js.Value) string {
 	if v.Type() != js.TypeString {
 		panic(argumentError("expected string"))
