@@ -330,8 +330,8 @@ func main() {
 			if err != nil {
 				return wrapErr(err)
 			}
-			if len(pubKeyBytes) != signer.ECDSACompressedPubKeyLength {
-				return js.ValueOf(map[string]interface{}{"error": "invalid pub key length. expected 33 but got " + strconv.Itoa(len(pubKeyBytes))})
+			if len(pubKeyBytes) != signer.ECDSAAddressLength {
+				return js.ValueOf(map[string]interface{}{"error": "invalid pub key length. expected 20 but got " + strconv.Itoa(len(pubKeyBytes))})
 			}
 			txInfo := types.ChangeECDSAPubKeyReqFromBytes(pubKeyBytes)
 			ops := &types.TransactOpts{

@@ -3,6 +3,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -537,15 +538,16 @@ func verifyMessage(keyType uint8, publicKeyHex, message, signatureHex string) er
 	}
 }
 
-// The ECDSA signer signs the personal_sign digest of the raw message, as 64-byte r || s.
+// The ECDSA signer signs the personal_sign digest of the raw message, as 65-byte r || s || v.
 func verifyMessageECDSA(publicKey []byte, message string, signature []byte) error {
-	if len(publicKey) != signer.ECDSACompressedPubKeyLength {
-		return fmt.Errorf("invalid ecdsa public key length: %d", len(publicKey))
+	if len(publicKey) != signer.ECDSAAddressLength {
+		return fmt.Errorf("invalid ecdsa address length: %d", len(publicKey))
 	}
 	if len(signature) != signer.ECDSASignatureLength {
 		return errors.New("invalid ecdsa signature")
 	}
-	if !crypto.VerifySignature(publicKey, signer.ECDSASigningHash([]byte(message)), signature) {
+	recovered, err := crypto.SigToPub(signer.ECDSASigningHash([]byte(message)), signature)
+	if err != nil || !bytes.Equal(crypto.PubkeyToAddress(*recovered).Bytes(), publicKey) {
 		return errors.New("invalid ecdsa signature")
 	}
 	return nil

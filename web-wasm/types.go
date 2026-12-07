@@ -58,7 +58,7 @@ type ChangePubKeyReq struct {
 }
 
 type ChangeECDSAPubKeyReq struct {
-	PubKey [33]byte
+	PubKey [signer.ECDSAAddressLength]byte
 }
 
 func ChangeECDSAPubKeyReqFromBytes(b []byte) *ChangeECDSAPubKeyReq {
@@ -544,9 +544,11 @@ func ConstructChangeECDSAPubKeyTx(key signer.KeyManager, lighterChainId uint32, 
 	convertedTx.SignedHash = ethCommon.Bytes2Hex(msgHash)
 	convertedTx.Sig = signature
 
-	if !txtypes.IsZeroECDSAPubKey(convertedTx.PubKey) &&
-		!crypto.VerifySignature(convertedTx.PubKey[:], signer.ECDSASigningHash(msgHash), convertedTx.Sig) {
-		return nil, fmt.Errorf("failed to validate ecdsa signature")
+	if !txtypes.IsZeroECDSAPubKey(convertedTx.PubKey) {
+		recovered, err := crypto.SigToPub(signer.ECDSASigningHash(msgHash), convertedTx.Sig)
+		if err != nil || crypto.PubkeyToAddress(*recovered) != convertedTx.PubKey {
+			return nil, fmt.Errorf("failed to validate ecdsa signature")
+		}
 	}
 	return convertedTx, nil
 }
