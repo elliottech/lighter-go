@@ -11,7 +11,7 @@ import (
 	"github.com/ethereum/go-ethereum/crypto"
 )
 
-const EmptyECDSACompressedPubKey = "020000000000000000000000000000000000000000000000000000000000000000"
+const EmptyECDSAAddress = "0000000000000000000000000000000000000000"
 
 // A secp256k1 api key. Txs are signed over the personal_sign digest of the 40-byte tx hash,
 // keccak256("\x19Ethereum Signed Message:\n40" || txHash), as the circuit verifies them.
@@ -51,25 +51,23 @@ func ECDSASigningHash(txHash []byte) []byte {
 	return accounts.TextHash(txHash)
 }
 
-// Returns the 64-byte `r || s` signature (no recovery id).
+// Returns the 65-byte `r || s || v` signature. Lighter recovers the public key from it and checks
+// it against the registered address.
 func (key *ECDSAKeyManager) Sign(hashedMessage []byte, _ hash.Hash) ([]byte, error) {
 	sig, err := crypto.Sign(ECDSASigningHash(hashedMessage), key.key)
 	if err != nil {
 		return nil, fmt.Errorf("failed to sign with ecdsa key: %w", err)
 	}
-	// Trim 'v' from signature. We are not going to recover pk
-	trimmed := make([]byte, ECDSASignatureLength)
-	copy(trimmed, sig[:ECDSASignatureLength])
-	return trimmed, nil
+	return sig, nil
 }
 
 func (key *ECDSAKeyManager) KeyType() uint8 {
 	return KeyTypeECDSA
 }
 
-// Compressed SEC1 encoding (02|03 || x), as stored in the api key.
+// Address of the public key, as stored in the api key. The public key itself is never sent.
 func (key *ECDSAKeyManager) PubKeyBytes() (res []byte) {
-	return crypto.CompressPubkey(&key.key.PublicKey)
+	return crypto.PubkeyToAddress(key.key.PublicKey).Bytes()
 }
 
 func (key *ECDSAKeyManager) PrvKeyBytes() []byte {

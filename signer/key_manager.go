@@ -27,14 +27,14 @@ const (
 	KeyTypeSchnorr uint8 = 0
 	KeyTypeECDSA   uint8 = 1
 
-	ECDSASignatureLength   = 64
+	// r || s || v, v being the recovery id (0 or 1)
+	ECDSASignatureLength   = 65
 	SchnorrSignatureLength = 80
 
-	// Compressed SEC1 secp256k1 public key length (02|03 || x)
-	ECDSACompressedPubKeyLength = 33
-	// Uncompressed SEC1 secp256k1 public key length (04 || x || y)
-	ECDSAUncompressedPubKeyLength = 65
-	SchnorrPubKeyLength           = 40
+	// An ECDSA api key is registered as the address of its secp256k1 public key: the last 20 bytes
+	// of keccak256(x || y). The public key itself is only revealed to Lighter by its signatures.
+	ECDSAAddressLength  = 20
+	SchnorrPubKeyLength = 40
 )
 
 const EmptySchnorrPubKey = "00000000000000000000000000000000000000000000000000000000000000000000000000000000"

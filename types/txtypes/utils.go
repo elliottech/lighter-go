@@ -103,33 +103,16 @@ func IsZeroSchnorrPubKey(pubKey [40]byte) bool {
 	return gFp5.IsZero(gPK)
 }
 
-// The zero (revoked) ECDSA key: even-parity prefix and zero x coordinate. Caution: It is not a curve point.
-func IsZeroECDSAPubKey(pubKey [33]byte) bool {
-	return len(pubKey) == signer.ECDSACompressedPubKeyLength && pubKey[0] == 0x02 && IsZeroByteSlice(pubKey[1:])
+// The zero (revoked) ECDSA key: the zero address.
+func IsZeroECDSAPubKey(address [signer.ECDSAAddressLength]byte) bool {
+	return IsZeroByteSlice(address[:])
 }
 
-// A compressed secp256k1 point in canonical encoding, or the zero key.
-func IsValidECDSAPubKey(pubKey [33]byte) bool {
-	if IsZeroECDSAPubKey(pubKey) {
-		return true
+// The address as the circuit hashes it: 5 u32 words, word i being bytes 4i..4i+4 little-endian.
+func ECDSAPubKeyFieldElements(address [signer.ECDSAAddressLength]byte) []g.GoldilocksField {
+	elems := make([]g.GoldilocksField, 0, signer.ECDSAAddressLength/4)
+	for i := 0; i < signer.ECDSAAddressLength; i += 4 {
+		elems = append(elems, g.GoldilocksField(binary.LittleEndian.Uint32(address[i:])))
 	}
-	_, err := crypto.DecompressPubkey(pubKey[:])
-	return err == nil
-}
-
-// The compressed key as the circuit hashes it: x as 8 little-endian u32 limbs, then the y parity bit.
-func ECDSAPubKeyFieldElements(pubKey [33]byte) ([]g.GoldilocksField, error) {
-	if !IsValidECDSAPubKey(pubKey) {
-		return nil, ErrPubKeyInvalid
-	}
-	elems := make([]g.GoldilocksField, 0, 9)
-	for i := 0; i < 8; i++ {
-		limb := binary.BigEndian.Uint32(pubKey[29-4*i : 33-4*i])
-		elems = append(elems, g.GoldilocksField(limb))
-	}
-	yOdd := uint64(0)
-	if pubKey[0] == 0x03 {
-		yOdd = 1
-	}
-	return append(elems, g.GoldilocksField(yOdd)), nil
+	return elems
 }

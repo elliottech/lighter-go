@@ -147,7 +147,7 @@ func getECDSAPubKeyTransaction(args []js.Value, revoke bool) any {
 		sdkClient := clients[accountIndex]
 		txInfo := ChangeECDSAPubKeyReqFromBytes(sdkClient.KeyManager().PubKeyBytes())
 		if revoke {
-			txInfo = &ChangeECDSAPubKeyReq{PubKey: [33]byte{0x02}}
+			txInfo = &ChangeECDSAPubKeyReq{PubKey: [signer.ECDSAAddressLength]byte{}}
 		}
 		ops := new(TransactOpts)
 		ops.Nonce = &nonce
@@ -202,7 +202,7 @@ func signECDSAPubKeyTransaction(args []js.Value, revoke bool) any {
 		sdkClient := clients[accountIndex]
 		txInfo := ChangeECDSAPubKeyReqFromBytes(sdkClient.KeyManager().PubKeyBytes())
 		if revoke {
-			txInfo = &ChangeECDSAPubKeyReq{PubKey: [33]byte{0x02}}
+			txInfo = &ChangeECDSAPubKeyReq{PubKey: [signer.ECDSAAddressLength]byte{}}
 		}
 		ops := new(TransactOpts)
 		ops.Nonce = &nonce
