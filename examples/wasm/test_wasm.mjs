@@ -57,9 +57,9 @@ const createResult = globalThis.CreateClient("http://localhost:1234", privateKey
 console.log("CreateClient:", createResult);
 assertNoError("CreateClient", createResult);
 
-// GenerateAPIKey returns a secp256k1 ECDSA key: 32-byte private key, 33-byte compressed public key.
+// GenerateAPIKey returns a secp256k1 ECDSA key: 32-byte private key, 20-byte address.
 assert.equal(privateKey.length, 2 + 64, "GenerateAPIKey.privateKey should be 32 bytes");
-assert.equal(keyResult.publicKey.length, 2 + 66, "GenerateAPIKey.publicKey should be 33 bytes");
+assert.equal(keyResult.publicKey.length, 2 + 40, "GenerateAPIKey.publicKey should be 20 bytes");
 
 // It is registered with SignChangeECDSAPubKey (tx type 54); the L1 wallet signs messageToSign.
 const changeECDSAResult = globalThis.SignChangeECDSAPubKey(keyResult.publicKey, 0, 42, 0, 1);
@@ -67,9 +67,9 @@ console.log("SignChangeECDSAPubKey:", changeECDSAResult);
 const changeECDSATxInfo = assertSignedTx("SignChangeECDSAPubKey", changeECDSAResult, 54);
 assert.equal(changeECDSATxInfo.AccountIndex, 1);
 assert.equal(changeECDSATxInfo.ApiKeyIndex, 0);
-assert.equal(changeECDSATxInfo.PubKey.length, 33);
+assert.equal(changeECDSATxInfo.PubKey.length, 20);
 assert.equal(Buffer.from(changeECDSATxInfo.PubKey).toString("hex"), keyResult.publicKey.slice(2));
-assert.equal(Buffer.from(changeECDSATxInfo.Sig, "base64").length, 64, "ECDSA signatures are 64 bytes");
+assert.equal(Buffer.from(changeECDSATxInfo.Sig, "base64").length, 65, "ECDSA signatures are 65 bytes");
 assert.match(changeECDSAResult.messageToSign, /^Register Lighter Account\n\npubkey: 0x[0-9a-f]{66}\n/);
 assert.match(changeECDSAResult.messageToSign, /\nexpired at: 0x[0-9a-f]+\nchainId: 0x[0-9a-f]+$/);
 
