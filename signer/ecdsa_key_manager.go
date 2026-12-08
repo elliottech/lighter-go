@@ -11,7 +11,7 @@ import (
 	"github.com/ethereum/go-ethereum/crypto"
 )
 
-const EmptyECDSAAddress = "0000000000000000000000000000000000000000"
+const EmptyECDSACompressedPubKey = "020000000000000000000000000000000000000000000000000000000000000000"
 
 // A secp256k1 api key. Txs are signed over the personal_sign digest of the 40-byte tx hash,
 // keccak256("\x19Ethereum Signed Message:\n40" || txHash), as the circuit verifies them.
@@ -51,14 +51,16 @@ func ECDSASigningHash(txHash []byte) []byte {
 	return accounts.TextHash(txHash)
 }
 
-// Returns the 65-byte `r || s || v` signature. Lighter recovers the public key from it and checks
-// it against the registered address.
+// Returns the 64-byte `r || s` signature (no recovery id).
 func (key *ECDSAKeyManager) Sign(hashedMessage []byte, _ hash.Hash) ([]byte, error) {
 	sig, err := crypto.Sign(ECDSASigningHash(hashedMessage), key.key)
 	if err != nil {
 		return nil, fmt.Errorf("failed to sign with ecdsa key: %w", err)
 	}
-	return sig, nil
+	// Trim 'v' from signature. We are not going to recover pk
+	trimmed := make([]byte, ECDSASignatureLength)
+	copy(trimmed, sig[:ECDSASignatureLength])
+	return trimmed, nil
 }
 
 func (key *ECDSAKeyManager) KeyType() uint8 {
@@ -68,16 +70,16 @@ func (key *ECDSAKeyManager) KeyType() uint8 {
 // Domain separator of an ECDSA api key address, so it differs from the Ethereum address of the key.
 const ECDSAAddressDomain = "LIGHTER_L2_ECDSA_V1"
 
-// Address of an ECDSA api key: the last 20 bytes of keccak256(ECDSAAddressDomain || x || y).
-func ECDSAAddress(pubKey *ecdsa.PublicKey) (address [ECDSAAddressLength]byte) {
-	copy(address[:], crypto.Keccak256([]byte(ECDSAAddressDomain), crypto.FromECDSAPub(pubKey)[1:])[12:])
+// The address Lighter returns for an ECDSA api key instead of its public key:
+// the last 20 bytes of keccak256(ECDSAAddressDomain || x || y).
+func (key *ECDSAKeyManager) Address() (address [20]byte) {
+	copy(address[:], crypto.Keccak256([]byte(ECDSAAddressDomain), crypto.FromECDSAPub(&key.key.PublicKey)[1:])[12:])
 	return address
 }
 
-// Address of the public key, as stored in the api key. The public key itself is never sent.
+// Compressed SEC1 encoding (02|03 || x), as registered in the api key.
 func (key *ECDSAKeyManager) PubKeyBytes() (res []byte) {
-	address := ECDSAAddress(&key.key.PublicKey)
-	return address[:]
+	return crypto.CompressPubkey(&key.key.PublicKey)
 }
 
 func (key *ECDSAKeyManager) PrvKeyBytes() []byte {

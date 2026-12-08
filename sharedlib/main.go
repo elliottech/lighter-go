@@ -357,8 +357,8 @@ func SignChangeECDSAPubKey(cPubKey *C.char, cSkipNonce C.uint8_t, cNonce C.longl
 	if err != nil {
 		return signedTxResponseErr(err)
 	}
-	if len(pubKeyBytes) != signer.ECDSAAddressLength {
-		return signedTxResponseErr(fmt.Errorf("invalid pub key length. expected %v but got %v", signer.ECDSAAddressLength, len(pubKeyBytes)))
+	if len(pubKeyBytes) != signer.ECDSACompressedPubKeyLength {
+		return signedTxResponseErr(fmt.Errorf("invalid pub key length. expected %v but got %v", signer.ECDSACompressedPubKeyLength, len(pubKeyBytes)))
 	}
 	tx := types.ChangeECDSAPubKeyReqFromBytes(pubKeyBytes)
 	ops := getTransactOpts(cSkipNonce, cNonce)

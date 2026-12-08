@@ -61,12 +61,11 @@ func ChangePubKeyReqFromBytes(pubKeyBytes []byte) *ChangePubKeyReq {
 }
 
 type ChangeECDSAPubKeyReq struct {
-	// Address of the secp256k1 public key
-	PubKey *[signer.ECDSAAddressLength]byte
+	PubKey *[signer.ECDSACompressedPubKeyLength]byte
 }
 
 func ChangeECDSAPubKeyReqFromBytes(pubKeyBytes []byte) *ChangeECDSAPubKeyReq {
-	var pubKey [signer.ECDSAAddressLength]byte
+	var pubKey [signer.ECDSACompressedPubKeyLength]byte
 	copy(pubKey[:], pubKeyBytes)
 	return &ChangeECDSAPubKeyReq{PubKey: &pubKey}
 }

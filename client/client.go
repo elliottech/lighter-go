@@ -11,6 +11,7 @@ import (
 	schnorr "github.com/elliottech/poseidon_crypto/signature/schnorr"
 	"github.com/ethereum/go-ethereum/common/hexutil"
 	"github.com/ethereum/go-ethereum/crypto"
+
 )
 
 // SharedClientManager holds the global txClient and backupTxClients
@@ -23,16 +24,14 @@ var (
 	allTxClients            map[int64]map[uint8]*TxClient // accountIndex -> apiKeyIndex -> client
 )
 
-// GenerateAPIKey generates a new secp256k1 ECDSA API key pair (32-byte private key) and the 20-byte address
-// of its public key, which is what Lighter registers; the public key itself is never sent.
+// GenerateAPIKey generates a new secp256k1 ECDSA API key pair (32-byte private key, 33-byte compressed public key).
 // Register it with SignChangeECDSAPubKey. Use GenerateSchnorrAPIKey for the legacy 40-byte Schnorr keys.
 func GenerateAPIKey() (string, string, error) {
 	key, err := crypto.GenerateKey()
 	if err != nil {
 		return "", "", err
 	}
-	address := signer.ECDSAAddress(&key.PublicKey)
-	publicKeyStr := hexutil.Encode(address[:])
+	publicKeyStr := hexutil.Encode(crypto.CompressPubkey(&key.PublicKey))
 	privateKeyStr := hexutil.Encode(crypto.FromECDSA(key))
 
 	return privateKeyStr, publicKeyStr, nil
@@ -121,7 +120,11 @@ func (c *TxClient) Check() error {
 	}
 
 	pubKeyStr := hex.EncodeToString(c.GetKeyManager().PubKeyBytes())
-	// Lighter returns an ECDSA api key as the checksummed 0x address, and a Schnorr key as plain hex.
+	// Lighter returns an ECDSA api key as the checksummed 0x address of its public key, and a Schnorr key as plain hex.
+	if ecdsaKey, ok := c.GetKeyManager().(*signer.ECDSAKeyManager); ok {
+		address := ecdsaKey.Address()
+		pubKeyStr = hex.EncodeToString(address[:])
+	}
 	matches := func(publicKey string) bool {
 		return strings.EqualFold(strings.TrimPrefix(publicKey, "0x"), pubKeyStr)
 	}

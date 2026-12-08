@@ -250,7 +250,7 @@ impl LighterLib {
         self.call_sign_change_pub_key(b"SignChangePubKey\0", pub_key, skip_nonce, nonce, api_key_index, account_index)
     }
 
-    /// Registers a 20-byte ECDSA key address (`generate_api_key`), tx type 54.
+    /// Registers a 33-byte ECDSA public key (`generate_api_key`), tx type 54.
     pub fn sign_change_ecdsa_pub_key(
         &self,
         pub_key: &str,

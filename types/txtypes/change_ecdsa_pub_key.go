@@ -1,14 +1,11 @@
 package txtypes
 
 // Installs a secp256k1 ECDSA key into an api key slot (tx type 54). Same L1 wallet message as the
-// Schnorr key change, with the 20-byte address of the key
-// (zero padded to 66 hex characters) in place of the 40-byte Schnorr key.
+// Schnorr key change, with the 33-byte compressed key in place of the 40-byte Schnorr key.
 
 import (
 	"fmt"
-	"strings"
 
-	"github.com/elliottech/lighter-go/signer"
 	g "github.com/elliottech/poseidon_crypto/field/goldilocks"
 	p2 "github.com/elliottech/poseidon_crypto/hash/poseidon2_goldilocks_plonky2"
 	"github.com/ethereum/go-ethereum/common"
@@ -20,8 +17,7 @@ type L2ChangeECDSAPubKeyTxInfo struct {
 	AccountIndex int64
 	ApiKeyIndex  uint8
 
-	// Address of the secp256k1 public key; the zero address revokes the slot
-	PubKey [signer.ECDSAAddressLength]byte
+	PubKey [33]byte
 	L1Sig  string
 
 	ExpiredAt  int64
@@ -74,13 +70,17 @@ func (txInfo *L2ChangeECDSAPubKeyTxInfo) Validate() error {
 		return ErrExpiredAtInvalid
 	}
 
+	if !IsValidECDSAPubKey(txInfo.PubKey) {
+		return ErrPubKeyInvalid
+	}
+
 	return nil
 }
 
 func (txInfo *L2ChangeECDSAPubKeyTxInfo) GetL1SignatureBody(chainId uint32) string {
 	signatureBody := fmt.Sprintf(
 		TemplateChangeECDSAPubKey,
-		strings.Repeat("0", 66-2*signer.ECDSAAddressLength)+common.Bytes2Hex(txInfo.PubKey[:]),
+		common.Bytes2Hex(txInfo.PubKey[:]),
 		getHex10FromUint64(uint64(txInfo.Nonce)),
 		getHex10FromUint64(uint64(txInfo.AccountIndex)),
 		getHex10FromUint64(uint64(txInfo.ApiKeyIndex)),
@@ -105,7 +105,11 @@ func (txInfo *L2ChangeECDSAPubKeyTxInfo) Hash(lighterChainId uint32) (msgHash []
 	elems = append(elems, g.GoldilocksField(txInfo.AccountIndex))
 	elems = append(elems, g.GoldilocksField(txInfo.ApiKeyIndex))
 
-	elems = append(elems, ECDSAPubKeyFieldElements(txInfo.PubKey)...)
+	pubKeyElems, err := ECDSAPubKeyFieldElements(txInfo.PubKey)
+	if err != nil {
+		return nil, err
+	}
+	elems = append(elems, pubKeyElems...)
 
 	txHash := p2.HashToQuinticExtension(elems)
 	return txInfo.L2TxAttributes.AggregateTxHash(txHash)
