@@ -678,6 +678,7 @@ func SignModifyOrder(this js.Value, args []js.Value) any {
 	price := checkedUint32(checkedInt(args[4]))
 	triggerPrice := checkedUint32(checkedInt(args[5]))
 	nonce := int64(checkedInt(args[6]))
+	integratorAccountIndex, integratorTakerFee, integratorMakerFee := integratorAttributes(args, 7)
 
 	return promiseResult(func(resolve js.Value) {
 		txInfo := &ModifyOrderTxReq{
@@ -690,6 +691,9 @@ func SignModifyOrder(this js.Value, args []js.Value) any {
 
 		ops := new(TransactOpts)
 		ops.Nonce = &nonce
+		ops.IntegratorAccountIndex = integratorAccountIndex
+		ops.IntegratorTakerFee = integratorTakerFee
+		ops.IntegratorMakerFee = integratorMakerFee
 		tx, err := clients[accountIndex].GetModifyOrderTransaction(txInfo, ops)
 		if err != nil {
 			resolve.Invoke(errToJson(err))
