@@ -546,7 +546,7 @@ func ConstructChangeECDSAPubKeyTx(key signer.KeyManager, lighterChainId uint32, 
 
 	if !txtypes.IsZeroECDSAPubKey(convertedTx.PubKey) {
 		recovered, err := crypto.SigToPub(signer.ECDSASigningHash(msgHash), convertedTx.Sig)
-		if err != nil || crypto.PubkeyToAddress(*recovered) != convertedTx.PubKey {
+		if err != nil || signer.ECDSAAddress(recovered) != convertedTx.PubKey {
 			return nil, fmt.Errorf("failed to validate ecdsa signature")
 		}
 	}

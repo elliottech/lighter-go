@@ -65,9 +65,19 @@ func (key *ECDSAKeyManager) KeyType() uint8 {
 	return KeyTypeECDSA
 }
 
+// Domain separator of an ECDSA api key address, so it differs from the Ethereum address of the key.
+const ECDSAAddressDomain = "LIGHTER_L2_ECDSA_V1"
+
+// Address of an ECDSA api key: the last 20 bytes of keccak256(ECDSAAddressDomain || x || y).
+func ECDSAAddress(pubKey *ecdsa.PublicKey) (address [ECDSAAddressLength]byte) {
+	copy(address[:], crypto.Keccak256([]byte(ECDSAAddressDomain), crypto.FromECDSAPub(pubKey)[1:])[12:])
+	return address
+}
+
 // Address of the public key, as stored in the api key. The public key itself is never sent.
 func (key *ECDSAKeyManager) PubKeyBytes() (res []byte) {
-	return crypto.PubkeyToAddress(key.key.PublicKey).Bytes()
+	address := ECDSAAddress(&key.key.PublicKey)
+	return address[:]
 }
 
 func (key *ECDSAKeyManager) PrvKeyBytes() []byte {

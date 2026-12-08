@@ -8,9 +8,9 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/elliottech/lighter-go/signer"
 	g "github.com/elliottech/poseidon_crypto/field/goldilocks"
 	p2 "github.com/elliottech/poseidon_crypto/hash/poseidon2_goldilocks_plonky2"
-	"github.com/elliottech/lighter-go/signer"
 	"github.com/ethereum/go-ethereum/common"
 )
 

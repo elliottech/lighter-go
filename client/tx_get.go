@@ -75,7 +75,7 @@ func (c *TxClient) GetChangeECDSAPubKeyTransaction(tx *types.ChangeECDSAPubKeyRe
 			return nil, fmt.Errorf("invalid ecdsa signature length: %d", len(txInfo.Sig))
 		}
 		recovered, err := crypto.SigToPub(signer.ECDSASigningHash(msgHash), txInfo.Sig)
-		if err != nil || crypto.PubkeyToAddress(*recovered) != txInfo.PubKey {
+		if err != nil || signer.ECDSAAddress(recovered) != txInfo.PubKey {
 			return nil, fmt.Errorf("failed to validate ecdsa signature: the key manager does not hold the installed key")
 		}
 	}
@@ -331,7 +331,10 @@ func (c *TxClient) GetApproveIntegratorTx(tx *types.ApproveIntegratorTxReq, ops 
 	pk := c.keyManager.PubKeyBytes()
 	if c.keyManager.KeyType() == signer.KeyTypeECDSA {
 		recovered, err := crypto.SigToPub(signer.ECDSASigningHash(msgHash), txInfo.Sig)
-		if err != nil || !bytes.Equal(crypto.PubkeyToAddress(*recovered).Bytes(), pk) {
+		if err != nil {
+			return nil, fmt.Errorf("failed to validate signature")
+		}
+		if address := signer.ECDSAAddress(recovered); !bytes.Equal(address[:], pk) {
 			return nil, fmt.Errorf("failed to validate signature")
 		}
 	} else {

@@ -1,10 +1,12 @@
 package client
 
 import (
+	"encoding/hex"
 	"fmt"
 	"strings"
 	"sync"
 
+	"github.com/elliottech/lighter-go/signer"
 	curve "github.com/elliottech/poseidon_crypto/curve/ecgfp5"
 	schnorr "github.com/elliottech/poseidon_crypto/signature/schnorr"
 	"github.com/ethereum/go-ethereum/common/hexutil"
@@ -29,7 +31,8 @@ func GenerateAPIKey() (string, string, error) {
 	if err != nil {
 		return "", "", err
 	}
-	publicKeyStr := hexutil.Encode(crypto.PubkeyToAddress(key.PublicKey).Bytes())
+	address := signer.ECDSAAddress(&key.PublicKey)
+	publicKeyStr := hexutil.Encode(address[:])
 	privateKeyStr := hexutil.Encode(crypto.FromECDSA(key))
 
 	return privateKeyStr, publicKeyStr, nil
@@ -117,10 +120,13 @@ func (c *TxClient) Check() error {
 		return fmt.Errorf("failed to get Api Keys. err: %v", err)
 	}
 
-	pubKeyStr := hexutil.Encode(c.GetKeyManager().PubKeyBytes())
-	pubKeyStr = strings.Replace(pubKeyStr, "0x", "", 1)
+	pubKeyStr := hex.EncodeToString(c.GetKeyManager().PubKeyBytes())
+	// Lighter returns an ECDSA api key as the checksummed 0x address, and a Schnorr key as plain hex.
+	matches := func(publicKey string) bool {
+		return strings.EqualFold(strings.TrimPrefix(publicKey, "0x"), pubKeyStr)
+	}
 
-	if publicKey == pubKeyStr {
+	if matches(publicKey) {
 		return nil
 	}
 
@@ -131,7 +137,7 @@ func (c *TxClient) Check() error {
 	if err != nil {
 		return fmt.Errorf("failed to get Api Keys. err: %v", err)
 	}
-	if publicKey != pubKeyStr {
+	if !matches(publicKey) {
 		return fmt.Errorf("private key does not match the one on Lighter. ownPubKey: %s response: %+v", pubKeyStr, publicKey)
 	}
 	return nil

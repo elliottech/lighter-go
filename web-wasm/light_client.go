@@ -547,7 +547,10 @@ func verifyMessageECDSA(publicKey []byte, message string, signature []byte) erro
 		return errors.New("invalid ecdsa signature")
 	}
 	recovered, err := crypto.SigToPub(signer.ECDSASigningHash([]byte(message)), signature)
-	if err != nil || !bytes.Equal(crypto.PubkeyToAddress(*recovered).Bytes(), publicKey) {
+	if err != nil {
+		return errors.New("invalid ecdsa signature")
+	}
+	if address := signer.ECDSAAddress(recovered); !bytes.Equal(address[:], publicKey) {
 		return errors.New("invalid ecdsa signature")
 	}
 	return nil

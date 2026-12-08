@@ -32,7 +32,8 @@ const (
 	SchnorrSignatureLength = 80
 
 	// An ECDSA api key is registered as the address of its secp256k1 public key: the last 20 bytes
-	// of keccak256(x || y). The public key itself is only revealed to Lighter by its signatures.
+	// of keccak256("LIGHTER_L2_ECDSA_V1" || x || y).
+	// The public key itself is only revealed to Lighter by its signatures.
 	ECDSAAddressLength  = 20
 	SchnorrPubKeyLength = 40
 )
