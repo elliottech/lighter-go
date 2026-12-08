@@ -21,7 +21,7 @@ build-linux-local:
 # PowerShell: $env:Path='C:\msys64\mingw64\bin;'+$env:Path; $env:CGO_ENABLED='1'; go mod vendor; go build -buildmode=c-shared -trimpath -o ./build/signer-amd64.dll ./sharedlib/main.go
 build-windows-local:
     go mod vendor
-    $env:Path='C:\msys64\mingw64\bin;'+$env:Path; $env:CGO_ENABLED='1'; go build -buildmode=c-shared -trimpath -o ./build/lighter-signer-windows.dll ./sharedlib/main.go
+    $env:Path='C:\msys64\mingw64\bin;'+$env:Path; $env:CGO_ENABLED='1'; go build -buildmode=c-shared -trimpath -ldflags="-s -w" -o ./build/lighter-signer-windows.dll ./sharedlib/main.go
 
 ### Docker builds
 
@@ -46,7 +46,7 @@ build-windows-amd64-docker:
     docker run --rm --platform linux/amd64 -v ${PWD}:/go/src/sdk -w /go/src/sdk -e GOTOOLCHAIN=go1.26.10 golang:1.23.2-bullseye bash -c " \
       apt-get update && \
       apt-get install -y gcc-mingw-w64-x86-64 && \
-      CGO_ENABLED=1 GOOS=windows GOARCH=amd64 CC=x86_64-w64-mingw32-gcc go build -buildmode=c-shared -trimpath -o ./build/lighter-signer-windows-amd64.dll ./sharedlib"
+      CGO_ENABLED=1 GOOS=windows GOARCH=amd64 CC=x86_64-w64-mingw32-gcc go build -buildmode=c-shared -trimpath -ldflags=\"-s -w\" -o ./build/lighter-signer-windows-amd64.dll ./sharedlib"
 
 build-darwin-amd64-local:
     go mod vendor
