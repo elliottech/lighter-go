@@ -88,7 +88,7 @@ func CreateClient(httpClient MinimalHTTPClient, privateKey string, chainId uint3
 	return createClient(httpClient, privateKey, chainId, apiKeyIndex, accountIndex, false)
 }
 
-// CreateECDSAKeccakClient is CreateClient for an ECDSA-Keccak api key, which signs the Keccak tx hash.
+// CreateECDSAKeccakClient is CreateClient for an ECDSA-Keccak api key, which signs the Keccak signing hash of a tx; the tx hash stays the Poseidon2 one.
 func CreateECDSAKeccakClient(httpClient MinimalHTTPClient, privateKey string, chainId uint32, apiKeyIndex uint8, accountIndex int64) (*TxClient, error) {
 	if accountIndex <= 0 {
 		return nil, fmt.Errorf("invalid account index")

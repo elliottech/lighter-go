@@ -267,12 +267,17 @@ func ConstructAuthToken(key signer.Signer, deadline time.Time, ops *TransactOpts
 	return fmt.Sprintf("%v:%v", message, signature), err
 }
 
-// The key type of the signer selects the tx hash it signs. A plain Signer is a Schnorr key.
-func signerKeyType(key signer.Signer) uint8 {
-	if km, ok := key.(signer.KeyManager); ok {
-		return km.KeyType()
+// Signs a tx whose tx hash is `txHash`. The key type of the signer selects what it signs: the tx
+// hash, or for an ECDSA-Keccak key the Keccak signing hash. A plain Signer is a Schnorr key.
+func signTx(key signer.Signer, tx txtypes.TxInfo, lighterChainId uint32, txHash []byte) ([]byte, error) {
+	if km, ok := key.(signer.KeyManager); ok && km.KeyType() == signer.KeyTypeECDSAKeccak {
+		signingHash, err := txtypes.KeccakSigningHash(tx, lighterChainId)
+		if err != nil {
+			return nil, err
+		}
+		return key.Sign(signingHash, p2.NewPoseidon2())
 	}
-	return signer.KeyTypeSchnorr
+	return key.Sign(txHash, p2.NewPoseidon2())
 }
 
 func ConstructL2TxAttributes(attr *L2TxAttributes) txtypes.L2TxAttributes {
@@ -321,14 +326,14 @@ func ConstructChangePubKeyTx(key signer.KeyManager, lighterChainId uint32, tx *C
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 	convertedTx.SignedHash = ethCommon.Bytes2Hex(msgHash)
 
 	if key != nil {
-		signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+		signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 		if err != nil {
 			return nil, err
 		}
@@ -350,14 +355,14 @@ func ConstructChangeECDSAPubKeyTx(key signer.KeyManager, lighterChainId uint32, 
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 	convertedTx.SignedHash = ethCommon.Bytes2Hex(msgHash)
 
 	if key != nil {
-		signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+		signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 		if err != nil {
 			return nil, err
 		}
@@ -374,12 +379,12 @@ func ConstructCreateSubAccountTx(key signer.Signer, lighterChainId uint32, ops *
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -396,12 +401,12 @@ func ConstructCreatePublicPoolTx(key signer.Signer, lighterChainId uint32, tx *C
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -418,12 +423,12 @@ func ConstructUpdatePublicPoolTx(key signer.Signer, lighterChainId uint32, tx *U
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -440,12 +445,12 @@ func ConstructWithdrawTx(key signer.Signer, lighterChainId uint32, tx *WithdrawT
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -462,12 +467,12 @@ func ConstructCreateOrderTx(key signer.Signer, lighterChainId uint32, tx *Create
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -484,12 +489,12 @@ func ConstructL2CreateGroupedOrdersTx(key signer.Signer, lighterChainId uint32, 
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -506,12 +511,12 @@ func ConstructL2CancelOrderTx(key signer.Signer, lighterChainId uint32, tx *Canc
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -528,12 +533,12 @@ func ConstructL2ModifyOrderTx(key signer.Signer, lighterChainId uint32, tx *Modi
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -550,12 +555,12 @@ func ConstructStakeAssetsTx(key signer.Signer, lighterChainId uint32, tx *StakeA
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -572,12 +577,12 @@ func ConstructUnstakeAssetsTx(key signer.Signer, lighterChainId uint32, tx *Unst
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -594,12 +599,12 @@ func ConstructL2CancelAllOrdersTx(key signer.Signer, lighterChainId uint32, tx *
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -617,12 +622,12 @@ func ConstructApproveIntegratorTx(key signer.Signer, lighterChainId uint32, tx *
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -639,12 +644,12 @@ func ConstructTransferTx(key signer.Signer, lighterChainId uint32, tx *TransferT
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -661,12 +666,12 @@ func ConstructMintSharesTx(key signer.Signer, lighterChainId uint32, tx *MintSha
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -683,12 +688,12 @@ func ConstructBurnSharesTx(key signer.Signer, lighterChainId uint32, tx *BurnSha
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -705,12 +710,12 @@ func ConstructUpdateLeverageTx(key signer.Signer, lighterChainId uint32, tx *Upd
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -730,12 +735,12 @@ func ConstructBinaryOptionsOperatorCreateMarketTx(key signer.Signer, lighterChai
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -752,12 +757,12 @@ func ConstructBinaryOptionsOperatorSettleMarketTx(key signer.Signer, lighterChai
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -774,12 +779,12 @@ func ConstructBinaryOptionsOperatorUpdateMarketTx(key signer.Signer, lighterChai
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -796,12 +801,12 @@ func ConstructUpdateMarginTx(key signer.Signer, lighterChainId uint32, tx *Updat
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -818,12 +823,12 @@ func ConstructUpdateAccountConfigTx(key signer.Signer, lighterChainId uint32, tx
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -840,12 +845,12 @@ func ConstructUpdateAccountAssetConfigTx(key signer.Signer, lighterChainId uint3
 		return nil, err
 	}
 
-	msgHash, err := txtypes.SignedHash(convertedTx, lighterChainId, signerKeyType(key))
+	msgHash, err := convertedTx.Hash(lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}

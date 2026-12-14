@@ -31,7 +31,7 @@ func NewTxClient(apiClient MinimalHTTPClient, apiKeyPrivateKey string, accountIn
 }
 
 // NewECDSAKeccakTxClient is NewTxClient for an ECDSA-Keccak api key (signer.KeyTypeECDSAKeccak): the
-// 32-byte secp256k1 private key signs the Keccak tx hash of its txs directly.
+// 32-byte secp256k1 private key signs the Keccak signing hash of its txs directly.
 func NewECDSAKeccakTxClient(apiClient MinimalHTTPClient, apiKeyPrivateKey string, accountIndex int64, apiKeyIndex uint8, chainId uint32) (*TxClient, error) {
 	return newTxClient(apiClient, apiKeyPrivateKey, accountIndex, apiKeyIndex, chainId, true)
 }

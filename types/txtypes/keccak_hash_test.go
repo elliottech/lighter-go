@@ -10,7 +10,6 @@ import (
 	"testing"
 
 	"github.com/elliottech/lighter-go/signer"
-	"github.com/elliottech/lighter-go/types/keccaktx"
 )
 
 type keccakVector struct {
@@ -219,34 +218,34 @@ func TestKeccakHashVectors(t *testing.T) {
 		for i, want := range vec.Lanes {
 			require.Equal(t, want, strconv.FormatUint(lanes[i], 10), vec.Name, "lane", i)
 		}
-		hash, err := KeccakHash(txInfo, chainId)
+		hash, err := KeccakSigningHash(txInfo, chainId)
 		require.NoError(t, err, vec.Name)
-		require.Len(t, hash, HashLength)
-		require.Equal(t, vec.Hash, hex.EncodeToString(hash[:keccaktx.HashBytes]), vec.Name)
-		require.Equal(t, make([]byte, HashLength-keccaktx.HashBytes), hash[keccaktx.HashBytes:], vec.Name)
+		require.Equal(t, vec.Hash, hex.EncodeToString(hash), vec.Name)
 		covered++
 	}
 	require.Greater(t, covered, 40)
 }
 
-func TestSignedHashSelectsHashByKeyType(t *testing.T) {
+func TestSigningHashSelectsHashByKeyType(t *testing.T) {
 	txInfo := &L2CreateSubAccountTxInfo{AccountIndex: 7, ApiKeyIndex: 3, Nonce: 5, ExpiredAt: 1_700_000_000_000}
 	poseidonHash, err := txInfo.Hash(304)
 	require.NoError(t, err)
-	keccakHash, err := KeccakHash(txInfo, 304)
+	keccakHash, err := KeccakSigningHash(txInfo, 304)
 	require.NoError(t, err)
+	require.Len(t, keccakHash, signer.KeccakSigningHashLength)
+	require.Len(t, poseidonHash, HashLength)
 
 	for keyType, want := range map[uint8][]byte{
 		signer.KeyTypeSchnorr:     poseidonHash,
 		signer.KeyTypeECDSA:       poseidonHash,
 		signer.KeyTypeECDSAKeccak: keccakHash,
 	} {
-		hash, err := SignedHash(txInfo, 304, keyType)
+		hash, err := SigningHash(txInfo, 304, keyType)
 		require.NoError(t, err)
 		require.Equal(t, want, hash, keyType)
 	}
 
-	otherChain, err := KeccakHash(txInfo, 300)
+	otherChain, err := KeccakSigningHash(txInfo, 300)
 	require.NoError(t, err)
 	require.True(t, hex.EncodeToString(otherChain) != hex.EncodeToString(keccakHash))
 }

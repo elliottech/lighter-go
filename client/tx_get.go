@@ -366,14 +366,14 @@ func (c *TxClient) GetUpdateAccountAssetConfigTransaction(tx *types.UpdateAccoun
 }
 
 // The 32-byte digest the ECDSA key of this client signs for a tx: the personal_sign digest of the
-// Poseidon2 tx hash, or the Keccak tx hash itself for an ECDSA-Keccak key.
+// Poseidon2 tx hash, or the Keccak signing hash itself for an ECDSA-Keccak key.
 func (c *TxClient) ecdsaSignedDigest(txInfo txtypes.TxInfo) ([]byte, error) {
-	msgHash, err := txtypes.SignedHash(txInfo, c.chainId, c.keyManager.KeyType())
+	if c.keyManager.KeyType() == signer.KeyTypeECDSAKeccak {
+		return txtypes.KeccakSigningHash(txInfo, c.chainId)
+	}
+	txHash, err := txInfo.Hash(c.chainId)
 	if err != nil {
 		return nil, err
 	}
-	if c.keyManager.KeyType() == signer.KeyTypeECDSAKeccak {
-		return signer.KeccakSigningHash(msgHash)
-	}
-	return signer.ECDSASigningHash(msgHash), nil
+	return signer.ECDSASigningHash(txHash), nil
 }

@@ -271,24 +271,22 @@ func KeccakPreimage(txInfo TxInfo, lighterChainId uint32) (lanes [keccaktx.Words
 	return keccaktx.Lanes(txInfo.GetTxType(), values, attributes)
 }
 
-// KeccakHash returns the Keccak tx hash zero padded to HashLength, the size every tx hash is
-// carried in. The first keccaktx.HashBytes bytes are the digest an ECDSA-Keccak key signs.
-func KeccakHash(txInfo TxInfo, lighterChainId uint32) ([]byte, error) {
+// KeccakSigningHash returns the 32-byte Keccak signing hash of a tx, the digest an ECDSA-Keccak
+// key signs. It is never the tx hash: that stays the Poseidon2 one of Hash().
+func KeccakSigningHash(txInfo TxInfo, lighterChainId uint32) ([]byte, error) {
 	lanes, err := KeccakPreimage(txInfo, lighterChainId)
 	if err != nil {
 		return nil, err
 	}
 	digest := keccaktx.Hash(lanes)
-	hash := make([]byte, HashLength)
-	copy(hash, digest[:])
-	return hash, nil
+	return digest[:], nil
 }
 
-// SignedHash returns the tx hash a key of `signerKeyType` signs: the Keccak tx hash for an
-// ECDSA-Keccak key, the Poseidon2 tx hash for every other key. Always HashLength bytes.
-func SignedHash(txInfo TxInfo, lighterChainId uint32, signerKeyType uint8) ([]byte, error) {
+// SigningHash returns what a key of `signerKeyType` signs: the Keccak signing hash for an
+// ECDSA-Keccak key, the Poseidon2 tx hash for every other key.
+func SigningHash(txInfo TxInfo, lighterChainId uint32, signerKeyType uint8) ([]byte, error) {
 	if signerKeyType == signer.KeyTypeECDSAKeccak {
-		return KeccakHash(txInfo, lighterChainId)
+		return KeccakSigningHash(txInfo, lighterChainId)
 	}
 	return txInfo.Hash(lighterChainId)
 }

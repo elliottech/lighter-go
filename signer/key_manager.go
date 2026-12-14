@@ -26,11 +26,11 @@ type KeyManager interface {
 const (
 	KeyTypeSchnorr uint8 = 0
 	KeyTypeECDSA   uint8 = 1
-	// A secp256k1 key that signs the Keccak tx hash directly, with no personal_sign wrapper.
+	// A secp256k1 key that signs the Keccak signing hash of a tx directly, with no personal_sign wrapper.
 	KeyTypeECDSAKeccak uint8 = 2
 
-	// Length of the Keccak tx hash. Txs carry it zero padded to the 40 bytes of a Poseidon2 tx hash.
-	KeccakTxHashLength = 32
+	// Length of the Keccak signing hash. It is only signed; the tx hash stays the Poseidon2 one.
+	KeccakSigningHashLength = 32
 
 	ECDSASignatureLength   = 64
 	SchnorrSignatureLength = 80
