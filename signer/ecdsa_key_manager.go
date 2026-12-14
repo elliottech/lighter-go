@@ -13,10 +13,12 @@ import (
 
 const EmptyECDSACompressedPubKey = "020000000000000000000000000000000000000000000000000000000000000000"
 
-// A secp256k1 api key. Txs are signed over the personal_sign digest of the 40-byte tx hash,
-// keccak256("\x19Ethereum Signed Message:\n40" || txHash), as the circuit verifies them.
+// A secp256k1 api key. A KeyTypeECDSA key signs txs over the personal_sign digest of the 40-byte
+// Poseidon2 tx hash, keccak256("\x19Ethereum Signed Message:\n40" || txHash); a KeyTypeECDSAKeccak
+// key signs the 32-byte Keccak tx hash itself. Both as the circuit verifies them.
 type ECDSAKeyManager struct {
-	key *ecdsa.PrivateKey
+	key     *ecdsa.PrivateKey
+	keyType uint8
 }
 
 var _ KeyManager = (*ECDSAKeyManager)(nil)
@@ -26,7 +28,18 @@ func NewECDSAKeyManager(privateKeyHex string) (*ECDSAKeyManager, error) {
 	if err != nil {
 		return nil, fmt.Errorf("invalid ecdsa private key: %w", err)
 	}
-	return &ECDSAKeyManager{key: key}, nil
+	return &ECDSAKeyManager{key: key, keyType: KeyTypeECDSA}, nil
+}
+
+// The same secp256k1 key as an ECDSA-Keccak api key (KeyTypeECDSAKeccak): its txs are hashed with
+// Keccak and the digest is signed directly.
+func NewECDSAKeccakKeyManager(privateKeyHex string) (*ECDSAKeyManager, error) {
+	key, err := NewECDSAKeyManager(privateKeyHex)
+	if err != nil {
+		return nil, err
+	}
+	key.keyType = KeyTypeECDSAKeccak
+	return key, nil
 }
 
 // Derives the secp256k1 key from the same hex seed the Schnorr key manager uses (sha256 of the seed).
@@ -43,17 +56,47 @@ func NewECDSAKeyManagerFromSeed(seed string) (*ECDSAKeyManager, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to derive ecdsa key from seed: %w", err)
 	}
-	return &ECDSAKeyManager{key: key}, nil
+	return &ECDSAKeyManager{key: key, keyType: KeyTypeECDSA}, nil
 }
 
-// The 32-byte digest signed for an L2 tx hash.
+// The 32-byte digest a KeyTypeECDSA key signs for an L2 tx hash.
 func ECDSASigningHash(txHash []byte) []byte {
 	return accounts.TextHash(txHash)
 }
 
-// Returns the 64-byte `r || s` signature (no recovery id).
+// The 32-byte digest a KeyTypeECDSAKeccak key signs for an L2 tx hash: the Keccak tx hash itself.
+// `txHash` is the digest, or the digest zero padded to the 40 bytes every tx hash is carried in.
+func KeccakSigningHash(txHash []byte) ([]byte, error) {
+	if len(txHash) < KeccakTxHashLength {
+		return nil, fmt.Errorf("invalid keccak tx hash length %d", len(txHash))
+	}
+	for _, b := range txHash[KeccakTxHashLength:] {
+		if b != 0 {
+			return nil, fmt.Errorf("not a keccak tx hash: the padding is not zero")
+		}
+	}
+	return txHash[:KeccakTxHashLength], nil
+}
+
+// Signs an L2 tx hash. Returns the 64-byte `r || s` signature (no recovery id).
 func (key *ECDSAKeyManager) Sign(hashedMessage []byte, _ hash.Hash) ([]byte, error) {
-	sig, err := crypto.Sign(ECDSASigningHash(hashedMessage), key.key)
+	digest := ECDSASigningHash(hashedMessage)
+	if key.keyType == KeyTypeECDSAKeccak {
+		var err error
+		if digest, err = KeccakSigningHash(hashedMessage); err != nil {
+			return nil, err
+		}
+	}
+	return key.signDigest(digest)
+}
+
+// Signs a message that is not a tx (an auth token) with personal_sign, whatever the key type.
+func (key *ECDSAKeyManager) SignMessage(message []byte) ([]byte, error) {
+	return key.signDigest(accounts.TextHash(message))
+}
+
+func (key *ECDSAKeyManager) signDigest(digest []byte) ([]byte, error) {
+	sig, err := crypto.Sign(digest, key.key)
 	if err != nil {
 		return nil, fmt.Errorf("failed to sign with ecdsa key: %w", err)
 	}
@@ -64,7 +107,7 @@ func (key *ECDSAKeyManager) Sign(hashedMessage []byte, _ hash.Hash) ([]byte, err
 }
 
 func (key *ECDSAKeyManager) KeyType() uint8 {
-	return KeyTypeECDSA
+	return key.keyType
 }
 
 // Domain separator of an ECDSA api key address, so it differs from the Ethereum address of the key.

@@ -11,7 +11,6 @@ import (
 	schnorr "github.com/elliottech/poseidon_crypto/signature/schnorr"
 	"github.com/ethereum/go-ethereum/common/hexutil"
 	"github.com/ethereum/go-ethereum/crypto"
-
 )
 
 // SharedClientManager holds the global txClient and backupTxClients
@@ -86,7 +85,20 @@ func CreateClient(httpClient MinimalHTTPClient, privateKey string, chainId uint3
 		return nil, fmt.Errorf("invalid account index")
 	}
 
-	txClientInstance, err := NewTxClient(httpClient, privateKey, accountIndex, apiKeyIndex, chainId)
+	return createClient(httpClient, privateKey, chainId, apiKeyIndex, accountIndex, false)
+}
+
+// CreateECDSAKeccakClient is CreateClient for an ECDSA-Keccak api key, which signs the Keccak tx hash.
+func CreateECDSAKeccakClient(httpClient MinimalHTTPClient, privateKey string, chainId uint32, apiKeyIndex uint8, accountIndex int64) (*TxClient, error) {
+	if accountIndex <= 0 {
+		return nil, fmt.Errorf("invalid account index")
+	}
+
+	return createClient(httpClient, privateKey, chainId, apiKeyIndex, accountIndex, true)
+}
+
+func createClient(httpClient MinimalHTTPClient, privateKey string, chainId uint32, apiKeyIndex uint8, accountIndex int64, keccak bool) (*TxClient, error) {
+	txClientInstance, err := newTxClient(httpClient, privateKey, accountIndex, apiKeyIndex, chainId, keccak)
 	if err != nil {
 		return nil, fmt.Errorf("error occurred when creating TxClient. err: %v", err)
 	}
