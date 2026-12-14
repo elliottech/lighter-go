@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/elliottech/lighter-go/signer"
@@ -248,6 +249,19 @@ func TestSigningHashSelectsHashByKeyType(t *testing.T) {
 	otherChain, err := KeccakSigningHash(txInfo, 300)
 	require.NoError(t, err)
 	require.True(t, hex.EncodeToString(otherChain) != hex.EncodeToString(keccakHash))
+}
+
+func TestChangeECDSAPubKeyL1SignatureBodyNamesKeccakKeyType(t *testing.T) {
+	txInfo := &L2ChangeECDSAPubKeyTxInfo{AccountIndex: 40, ApiKeyIndex: 3, Nonce: 7, ExpiredAt: 1_765_432_100_000}
+	txInfo.PubKey[0] = 2
+	body := "Register Lighter Account\n\npubkey: 0x02" + strings.Repeat("0", 64) + "\nnonce: 0x0000000000000007" +
+		"\naccount index: 0x0000000000000028\napi key index: 0x0000000000000003\nexpired at: 0x0000019b0bf404a0\nchainId: 0x0000000000000130"
+
+	require.Equal(t, body, txInfo.GetL1SignatureBody(304))
+	txInfo.KeyType = signer.KeyTypeECDSA
+	require.Equal(t, body, txInfo.GetL1SignatureBody(304))
+	txInfo.KeyType = signer.KeyTypeECDSAKeccak
+	require.Equal(t, body+"\nkey type: 0x0000000000000002", txInfo.GetL1SignatureBody(304))
 }
 
 // The widths of layout version 2: what the sequencer accepts fits, what does not fit is rejected.

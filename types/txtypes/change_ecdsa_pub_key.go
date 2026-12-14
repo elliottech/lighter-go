@@ -95,6 +95,9 @@ func (txInfo *L2ChangeECDSAPubKeyTxInfo) GetL1SignatureBody(chainId uint32) stri
 		getHex10FromUint64(uint64(txInfo.ExpiredAt)),
 		getHex10FromUint64(uint64(chainId)),
 	)
+	if txInfo.InstalledKeyType() == signer.KeyTypeECDSAKeccak {
+		signatureBody += fmt.Sprintf(TemplateChangeECDSAPubKeyKeyType, getHex10FromUint64(uint64(signer.KeyTypeECDSAKeccak)))
+	}
 	return signatureBody
 }
 

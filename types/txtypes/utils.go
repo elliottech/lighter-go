@@ -18,7 +18,9 @@ import (
 const (
 	TemplateChangePubKey      = "Register Lighter Account\n\npubkey: 0x%s\nnonce: %s\naccount index: %s\napi key index: %s\nOnly sign this message for a trusted client!"
 	TemplateChangeECDSAPubKey = "Register Lighter Account\n\npubkey: 0x%s\nnonce: %s\naccount index: %s\napi key index: %s\nexpired at: %s\nchainId: %s"
-	TemplateTransfer          = "Transfer\n\nnonce: %s\nfrom: %s (route %s)\napi key: %s\nto: %s (route %s)\nasset: %s\namount: %s\nfee: %s" +
+	// Appended to the wallet approval of an ECDSA-Keccak api key, so that it is not valid for an ECDSA key.
+	TemplateChangeECDSAPubKeyKeyType = "\nkey type: %s"
+	TemplateTransfer                 = "Transfer\n\nnonce: %s\nfrom: %s (route %s)\napi key: %s\nto: %s (route %s)\nasset: %s\namount: %s\nfee: %s" +
 		"\nchainId: %s\nmemo: %s\nOnly sign this message for a trusted client!"
 	TemplateSubAccount          = "Create Lighter Sub Account\n\nmaster account index: %s\nOnly sign this message for a trusted client!"
 	TemplateAirdropAllocation   = "Airdrop Allocation\n\nallocations: %s\nchainId: %s\nOnly sign this message for a trusted client!"
