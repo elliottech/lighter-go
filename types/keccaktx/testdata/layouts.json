@@ -1,0 +1,2511 @@
+{
+ "version": 130,
+ "words": 33,
+ "field_words": 29,
+ "lane_bytes": 7,
+ "header": [
+  {
+   "name": "version",
+   "width": 1,
+   "lane": 0,
+   "offset": 0
+  },
+  {
+   "name": "chain_id",
+   "width": 4,
+   "lane": 0,
+   "offset": 1
+  },
+  {
+   "name": "tx_type",
+   "width": 1,
+   "lane": 0,
+   "offset": 5
+  },
+  {
+   "name": "nonce",
+   "width": 6,
+   "lane": 1,
+   "offset": 0
+  },
+  {
+   "name": "expired_at",
+   "width": 6,
+   "lane": 2,
+   "offset": 0
+  },
+  {
+   "name": "account_index",
+   "width": 6,
+   "lane": 3,
+   "offset": 0
+  },
+  {
+   "name": "api_key_index",
+   "width": 1,
+   "lane": 3,
+   "offset": 6
+  }
+ ],
+ "field_ids": [
+  {
+   "id": 1,
+   "name": "pub_key_0_lo32",
+   "width": 4
+  },
+  {
+   "id": 2,
+   "name": "pub_key_0_hi32",
+   "width": 4
+  },
+  {
+   "id": 3,
+   "name": "pub_key_1_lo32",
+   "width": 4
+  },
+  {
+   "id": 4,
+   "name": "pub_key_1_hi32",
+   "width": 4
+  },
+  {
+   "id": 5,
+   "name": "pub_key_2_lo32",
+   "width": 4
+  },
+  {
+   "id": 6,
+   "name": "pub_key_2_hi32",
+   "width": 4
+  },
+  {
+   "id": 7,
+   "name": "pub_key_3_lo32",
+   "width": 4
+  },
+  {
+   "id": 8,
+   "name": "pub_key_3_hi32",
+   "width": 4
+  },
+  {
+   "id": 9,
+   "name": "pub_key_4_lo32",
+   "width": 4
+  },
+  {
+   "id": 10,
+   "name": "pub_key_4_hi32",
+   "width": 4
+  },
+  {
+   "id": 11,
+   "name": "operator_fee",
+   "width": 4
+  },
+  {
+   "id": 12,
+   "name": "initial_total_shares",
+   "width": 6
+  },
+  {
+   "id": 13,
+   "name": "min_operator_share_rate",
+   "width": 2
+  },
+  {
+   "id": 14,
+   "name": "public_pool_index",
+   "width": 6
+  },
+  {
+   "id": 15,
+   "name": "status",
+   "width": 1
+  },
+  {
+   "id": 16,
+   "name": "to_account_index",
+   "width": 6
+  },
+  {
+   "id": 17,
+   "name": "asset_index",
+   "width": 2
+  },
+  {
+   "id": 18,
+   "name": "from_route_type",
+   "width": 1
+  },
+  {
+   "id": 19,
+   "name": "to_route_type",
+   "width": 1
+  },
+  {
+   "id": 20,
+   "name": "amount_lo32",
+   "width": 4
+  },
+  {
+   "id": 21,
+   "name": "amount_hi32",
+   "width": 4
+  },
+  {
+   "id": 22,
+   "name": "usdc_fee_lo32",
+   "width": 4
+  },
+  {
+   "id": 23,
+   "name": "usdc_fee_hi32",
+   "width": 4
+  },
+  {
+   "id": 24,
+   "name": "route_type",
+   "width": 1
+  },
+  {
+   "id": 25,
+   "name": "public_market_index",
+   "width": 6
+  },
+  {
+   "id": 26,
+   "name": "client_order_index",
+   "width": 6
+  },
+  {
+   "id": 27,
+   "name": "base_amount",
+   "width": 6
+  },
+  {
+   "id": 28,
+   "name": "price",
+   "width": 4
+  },
+  {
+   "id": 29,
+   "name": "is_ask",
+   "width": 1
+  },
+  {
+   "id": 30,
+   "name": "order_type",
+   "width": 1
+  },
+  {
+   "id": 31,
+   "name": "time_in_force",
+   "width": 1
+  },
+  {
+   "id": 32,
+   "name": "reduce_only",
+   "width": 1
+  },
+  {
+   "id": 33,
+   "name": "trigger_price",
+   "width": 4
+  },
+  {
+   "id": 34,
+   "name": "order_expiry",
+   "width": 6
+  },
+  {
+   "id": 35,
+   "name": "index_lo32",
+   "width": 4
+  },
+  {
+   "id": 36,
+   "name": "index_hi32",
+   "width": 4
+  },
+  {
+   "id": 37,
+   "name": "time",
+   "width": 6
+  },
+  {
+   "id": 38,
+   "name": "share_amount_lo32",
+   "width": 4
+  },
+  {
+   "id": 39,
+   "name": "share_amount_hi32",
+   "width": 4
+  },
+  {
+   "id": 40,
+   "name": "initial_margin_fraction",
+   "width": 2
+  },
+  {
+   "id": 41,
+   "name": "margin_mode",
+   "width": 1
+  },
+  {
+   "id": 42,
+   "name": "grouping_type",
+   "width": 1
+  },
+  {
+   "id": 43,
+   "name": "usdc_amount_lo32",
+   "width": 4
+  },
+  {
+   "id": 44,
+   "name": "usdc_amount_hi32",
+   "width": 4
+  },
+  {
+   "id": 45,
+   "name": "direction",
+   "width": 1
+  },
+  {
+   "id": 46,
+   "name": "staking_pool_index",
+   "width": 6
+  },
+  {
+   "id": 47,
+   "name": "account_trading_mode",
+   "width": 1
+  },
+  {
+   "id": 48,
+   "name": "asset_margin_mode",
+   "width": 1
+  },
+  {
+   "id": 49,
+   "name": "from_strategy_index",
+   "width": 1
+  },
+  {
+   "id": 50,
+   "name": "to_strategy_index",
+   "width": 1
+  },
+  {
+   "id": 51,
+   "name": "strategy_index",
+   "width": 1
+  },
+  {
+   "id": 52,
+   "name": "market_flags",
+   "width": 1
+  },
+  {
+   "id": 53,
+   "name": "funding_premium_multiplier",
+   "width": 2
+  },
+  {
+   "id": 54,
+   "name": "integrator_account_index",
+   "width": 6
+  },
+  {
+   "id": 55,
+   "name": "max_perps_taker_fee",
+   "width": 4
+  },
+  {
+   "id": 56,
+   "name": "max_perps_maker_fee",
+   "width": 4
+  },
+  {
+   "id": 57,
+   "name": "max_spot_taker_fee",
+   "width": 4
+  },
+  {
+   "id": 58,
+   "name": "max_spot_maker_fee",
+   "width": 4
+  },
+  {
+   "id": 59,
+   "name": "approval_expiry",
+   "width": 6
+  },
+  {
+   "id": 60,
+   "name": "global_supply_cap_lo32",
+   "width": 4
+  },
+  {
+   "id": 61,
+   "name": "global_supply_cap_hi32",
+   "width": 4
+  },
+  {
+   "id": 62,
+   "name": "user_supply_cap_lo32",
+   "width": 4
+  },
+  {
+   "id": 63,
+   "name": "user_supply_cap_hi32",
+   "width": 4
+  },
+  {
+   "id": 64,
+   "name": "market_index",
+   "width": 2
+  },
+  {
+   "id": 65,
+   "name": "market_type",
+   "width": 1
+  },
+  {
+   "id": 66,
+   "name": "base_asset_id",
+   "width": 2
+  },
+  {
+   "id": 67,
+   "name": "quote_asset_id",
+   "width": 2
+  },
+  {
+   "id": 68,
+   "name": "start_timestamp",
+   "width": 6
+  },
+  {
+   "id": 69,
+   "name": "end_timestamp",
+   "width": 6
+  },
+  {
+   "id": 70,
+   "name": "size_extension_multiplier_lo32",
+   "width": 4
+  },
+  {
+   "id": 71,
+   "name": "size_extension_multiplier_hi24",
+   "width": 3
+  },
+  {
+   "id": 72,
+   "name": "quote_extension_multiplier_lo32",
+   "width": 4
+  },
+  {
+   "id": 73,
+   "name": "quote_extension_multiplier_hi24",
+   "width": 3
+  },
+  {
+   "id": 74,
+   "name": "settlement_cap",
+   "width": 4
+  },
+  {
+   "id": 75,
+   "name": "settlement_type",
+   "width": 1
+  },
+  {
+   "id": 76,
+   "name": "default_price",
+   "width": 4
+  },
+  {
+   "id": 77,
+   "name": "taker_fee",
+   "width": 4
+  },
+  {
+   "id": 78,
+   "name": "maker_fee",
+   "width": 4
+  },
+  {
+   "id": 79,
+   "name": "min_base_amount",
+   "width": 6
+  },
+  {
+   "id": 80,
+   "name": "min_quote_amount",
+   "width": 6
+  },
+  {
+   "id": 81,
+   "name": "order_quote_limit",
+   "width": 6
+  },
+  {
+   "id": 82,
+   "name": "open_interest_limit_lo32",
+   "width": 4
+  },
+  {
+   "id": 83,
+   "name": "open_interest_limit_hi24",
+   "width": 3
+  },
+  {
+   "id": 84,
+   "name": "is_frozen",
+   "width": 1
+  },
+  {
+   "id": 85,
+   "name": "settlement_price",
+   "width": 4
+  },
+  {
+   "id": 86,
+   "name": "is_refund",
+   "width": 1
+  },
+  {
+   "id": 87,
+   "name": "liquidation_fee",
+   "width": 4
+  },
+  {
+   "id": 88,
+   "name": "market_operator_account_index",
+   "width": 6
+  },
+  {
+   "id": 89,
+   "name": "market_fee_collector_account_index",
+   "width": 6
+  },
+  {
+   "id": 90,
+   "name": "pub_key_x_0",
+   "width": 4
+  },
+  {
+   "id": 91,
+   "name": "pub_key_x_1",
+   "width": 4
+  },
+  {
+   "id": 92,
+   "name": "pub_key_x_2",
+   "width": 4
+  },
+  {
+   "id": 93,
+   "name": "pub_key_x_3",
+   "width": 4
+  },
+  {
+   "id": 94,
+   "name": "pub_key_x_4",
+   "width": 4
+  },
+  {
+   "id": 95,
+   "name": "pub_key_x_5",
+   "width": 4
+  },
+  {
+   "id": 96,
+   "name": "pub_key_x_6",
+   "width": 4
+  },
+  {
+   "id": 97,
+   "name": "pub_key_x_7",
+   "width": 4
+  },
+  {
+   "id": 98,
+   "name": "pub_key_y_odd",
+   "width": 1
+  },
+  {
+   "id": 99,
+   "name": "key_type",
+   "width": 1
+  }
+ ],
+ "types": [
+  {
+   "name": "change_pub_key",
+   "tx_type": 8,
+   "lanes": 14,
+   "fields": [
+    {
+     "name": "pub_key_0_lo32",
+     "id": 1,
+     "width": 4,
+     "source": "pub_key_0",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "pub_key_0_hi32",
+     "id": 2,
+     "width": 4,
+     "source": "pub_key_0",
+     "shift": 32,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "pub_key_1_lo32",
+     "id": 3,
+     "width": 4,
+     "source": "pub_key_1",
+     "shift": 0,
+     "lane": 6,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "pub_key_1_hi32",
+     "id": 4,
+     "width": 4,
+     "source": "pub_key_1",
+     "shift": 32,
+     "lane": 7,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "pub_key_2_lo32",
+     "id": 5,
+     "width": 4,
+     "source": "pub_key_2",
+     "shift": 0,
+     "lane": 8,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "pub_key_2_hi32",
+     "id": 6,
+     "width": 4,
+     "source": "pub_key_2",
+     "shift": 32,
+     "lane": 9,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "pub_key_3_lo32",
+     "id": 7,
+     "width": 4,
+     "source": "pub_key_3",
+     "shift": 0,
+     "lane": 10,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "pub_key_3_hi32",
+     "id": 8,
+     "width": 4,
+     "source": "pub_key_3",
+     "shift": 32,
+     "lane": 11,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "pub_key_4_lo32",
+     "id": 9,
+     "width": 4,
+     "source": "pub_key_4",
+     "shift": 0,
+     "lane": 12,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "pub_key_4_hi32",
+     "id": 10,
+     "width": 4,
+     "source": "pub_key_4",
+     "shift": 32,
+     "lane": 13,
+     "selector_offset": 0,
+     "offset": 1
+    }
+   ]
+  },
+  {
+   "name": "create_sub_account",
+   "tx_type": 9,
+   "lanes": 4,
+   "fields": []
+  },
+  {
+   "name": "create_public_pool",
+   "tx_type": 10,
+   "lanes": 7,
+   "fields": [
+    {
+     "name": "operator_fee",
+     "id": 11,
+     "width": 4,
+     "source": "operator_fee",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "initial_total_shares",
+     "id": 12,
+     "width": 6,
+     "source": "initial_total_shares",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "min_operator_share_rate",
+     "id": 13,
+     "width": 2,
+     "source": "min_operator_share_rate",
+     "shift": 0,
+     "lane": 6,
+     "selector_offset": 0,
+     "offset": 1
+    }
+   ]
+  },
+  {
+   "name": "update_public_pool",
+   "tx_type": 11,
+   "lanes": 7,
+   "fields": [
+    {
+     "name": "public_pool_index",
+     "id": 14,
+     "width": 6,
+     "source": "public_pool_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "status",
+     "id": 15,
+     "width": 1,
+     "source": "status",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "operator_fee",
+     "id": 11,
+     "width": 4,
+     "source": "operator_fee",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 2,
+     "offset": 3
+    },
+    {
+     "name": "min_operator_share_rate",
+     "id": 13,
+     "width": 2,
+     "source": "min_operator_share_rate",
+     "shift": 0,
+     "lane": 6,
+     "selector_offset": 0,
+     "offset": 1
+    }
+   ]
+  },
+  {
+   "name": "transfer",
+   "tx_type": 12,
+   "lanes": 10,
+   "fields": [
+    {
+     "name": "to_account_index",
+     "id": 16,
+     "width": 6,
+     "source": "to_account_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "asset_index",
+     "id": 17,
+     "width": 2,
+     "source": "asset_index",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "from_route_type",
+     "id": 18,
+     "width": 1,
+     "source": "from_route_type",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 3,
+     "offset": 4
+    },
+    {
+     "name": "to_route_type",
+     "id": 19,
+     "width": 1,
+     "source": "to_route_type",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 5,
+     "offset": 6
+    },
+    {
+     "name": "amount_lo32",
+     "id": 20,
+     "width": 4,
+     "source": "amount_lo32",
+     "shift": 0,
+     "lane": 6,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "amount_hi32",
+     "id": 21,
+     "width": 4,
+     "source": "amount_hi32",
+     "shift": 0,
+     "lane": 7,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "usdc_fee_lo32",
+     "id": 22,
+     "width": 4,
+     "source": "usdc_fee_lo32",
+     "shift": 0,
+     "lane": 8,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "usdc_fee_hi32",
+     "id": 23,
+     "width": 4,
+     "source": "usdc_fee_hi32",
+     "shift": 0,
+     "lane": 9,
+     "selector_offset": 0,
+     "offset": 1
+    }
+   ]
+  },
+  {
+   "name": "withdraw",
+   "tx_type": 13,
+   "lanes": 7,
+   "fields": [
+    {
+     "name": "asset_index",
+     "id": 17,
+     "width": 2,
+     "source": "asset_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "route_type",
+     "id": 24,
+     "width": 1,
+     "source": "route_type",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 3,
+     "offset": 4
+    },
+    {
+     "name": "amount_lo32",
+     "id": 20,
+     "width": 4,
+     "source": "amount_lo32",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "amount_hi32",
+     "id": 21,
+     "width": 4,
+     "source": "amount_hi32",
+     "shift": 0,
+     "lane": 6,
+     "selector_offset": 0,
+     "offset": 1
+    }
+   ]
+  },
+  {
+   "name": "create_order",
+   "tx_type": 14,
+   "lanes": 11,
+   "fields": [
+    {
+     "name": "public_market_index",
+     "id": 25,
+     "width": 6,
+     "source": "public_market_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "client_order_index",
+     "id": 26,
+     "width": 6,
+     "source": "client_order_index",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "base_amount",
+     "id": 27,
+     "width": 6,
+     "source": "base_amount",
+     "shift": 0,
+     "lane": 6,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "price",
+     "id": 28,
+     "width": 4,
+     "source": "price",
+     "shift": 0,
+     "lane": 7,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "is_ask",
+     "id": 29,
+     "width": 1,
+     "source": "is_ask",
+     "shift": 0,
+     "lane": 7,
+     "selector_offset": 5,
+     "offset": 6
+    },
+    {
+     "name": "order_type",
+     "id": 30,
+     "width": 1,
+     "source": "order_type",
+     "shift": 0,
+     "lane": 8,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "time_in_force",
+     "id": 31,
+     "width": 1,
+     "source": "time_in_force",
+     "shift": 0,
+     "lane": 8,
+     "selector_offset": 2,
+     "offset": 3
+    },
+    {
+     "name": "reduce_only",
+     "id": 32,
+     "width": 1,
+     "source": "reduce_only",
+     "shift": 0,
+     "lane": 8,
+     "selector_offset": 4,
+     "offset": 5
+    },
+    {
+     "name": "trigger_price",
+     "id": 33,
+     "width": 4,
+     "source": "trigger_price",
+     "shift": 0,
+     "lane": 9,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order_expiry",
+     "id": 34,
+     "width": 6,
+     "source": "order_expiry",
+     "shift": 0,
+     "lane": 10,
+     "selector_offset": 0,
+     "offset": 1
+    }
+   ]
+  },
+  {
+   "name": "cancel_order",
+   "tx_type": 15,
+   "lanes": 7,
+   "fields": [
+    {
+     "name": "public_market_index",
+     "id": 25,
+     "width": 6,
+     "source": "public_market_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "index_lo32",
+     "id": 35,
+     "width": 4,
+     "source": "index",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "index_hi32",
+     "id": 36,
+     "width": 4,
+     "source": "index",
+     "shift": 32,
+     "lane": 6,
+     "selector_offset": 0,
+     "offset": 1
+    }
+   ]
+  },
+  {
+   "name": "cancel_all_orders",
+   "tx_type": 16,
+   "lanes": 6,
+   "fields": [
+    {
+     "name": "time_in_force",
+     "id": 31,
+     "width": 1,
+     "source": "time_in_force",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "time",
+     "id": 37,
+     "width": 6,
+     "source": "time",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    }
+   ]
+  },
+  {
+   "name": "modify_order",
+   "tx_type": 17,
+   "lanes": 10,
+   "fields": [
+    {
+     "name": "public_market_index",
+     "id": 25,
+     "width": 6,
+     "source": "public_market_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "index_lo32",
+     "id": 35,
+     "width": 4,
+     "source": "index",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "index_hi32",
+     "id": 36,
+     "width": 4,
+     "source": "index",
+     "shift": 32,
+     "lane": 6,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "base_amount",
+     "id": 27,
+     "width": 6,
+     "source": "base_amount",
+     "shift": 0,
+     "lane": 7,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "price",
+     "id": 28,
+     "width": 4,
+     "source": "price",
+     "shift": 0,
+     "lane": 8,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "trigger_price",
+     "id": 33,
+     "width": 4,
+     "source": "trigger_price",
+     "shift": 0,
+     "lane": 9,
+     "selector_offset": 0,
+     "offset": 1
+    }
+   ]
+  },
+  {
+   "name": "mint_shares",
+   "tx_type": 18,
+   "lanes": 7,
+   "fields": [
+    {
+     "name": "public_pool_index",
+     "id": 14,
+     "width": 6,
+     "source": "public_pool_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "share_amount_lo32",
+     "id": 38,
+     "width": 4,
+     "source": "share_amount",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "share_amount_hi32",
+     "id": 39,
+     "width": 4,
+     "source": "share_amount",
+     "shift": 32,
+     "lane": 6,
+     "selector_offset": 0,
+     "offset": 1
+    }
+   ]
+  },
+  {
+   "name": "burn_shares",
+   "tx_type": 19,
+   "lanes": 7,
+   "fields": [
+    {
+     "name": "public_pool_index",
+     "id": 14,
+     "width": 6,
+     "source": "public_pool_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "share_amount_lo32",
+     "id": 38,
+     "width": 4,
+     "source": "share_amount",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "share_amount_hi32",
+     "id": 39,
+     "width": 4,
+     "source": "share_amount",
+     "shift": 32,
+     "lane": 6,
+     "selector_offset": 0,
+     "offset": 1
+    }
+   ]
+  },
+  {
+   "name": "update_leverage",
+   "tx_type": 20,
+   "lanes": 6,
+   "fields": [
+    {
+     "name": "public_market_index",
+     "id": 25,
+     "width": 6,
+     "source": "public_market_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "initial_margin_fraction",
+     "id": 40,
+     "width": 2,
+     "source": "initial_margin_fraction",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "margin_mode",
+     "id": 41,
+     "width": 1,
+     "source": "margin_mode",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 3,
+     "offset": 4
+    }
+   ]
+  },
+  {
+   "name": "create_grouped_orders",
+   "tx_type": 28,
+   "lanes": 26,
+   "fields": [
+    {
+     "name": "grouping_type",
+     "id": 42,
+     "width": 1,
+     "source": "grouping_type",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order0_public_market_index",
+     "id": 25,
+     "width": 6,
+     "source": "order0_public_market_index",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order0_client_order_index",
+     "id": 26,
+     "width": 6,
+     "source": "order0_client_order_index",
+     "shift": 0,
+     "lane": 6,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order0_base_amount",
+     "id": 27,
+     "width": 6,
+     "source": "order0_base_amount",
+     "shift": 0,
+     "lane": 7,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order0_price",
+     "id": 28,
+     "width": 4,
+     "source": "order0_price",
+     "shift": 0,
+     "lane": 8,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order0_is_ask",
+     "id": 29,
+     "width": 1,
+     "source": "order0_is_ask",
+     "shift": 0,
+     "lane": 8,
+     "selector_offset": 5,
+     "offset": 6
+    },
+    {
+     "name": "order0_order_type",
+     "id": 30,
+     "width": 1,
+     "source": "order0_order_type",
+     "shift": 0,
+     "lane": 9,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order0_time_in_force",
+     "id": 31,
+     "width": 1,
+     "source": "order0_time_in_force",
+     "shift": 0,
+     "lane": 9,
+     "selector_offset": 2,
+     "offset": 3
+    },
+    {
+     "name": "order0_reduce_only",
+     "id": 32,
+     "width": 1,
+     "source": "order0_reduce_only",
+     "shift": 0,
+     "lane": 9,
+     "selector_offset": 4,
+     "offset": 5
+    },
+    {
+     "name": "order0_trigger_price",
+     "id": 33,
+     "width": 4,
+     "source": "order0_trigger_price",
+     "shift": 0,
+     "lane": 10,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order0_order_expiry",
+     "id": 34,
+     "width": 6,
+     "source": "order0_order_expiry",
+     "shift": 0,
+     "lane": 11,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order1_public_market_index",
+     "id": 25,
+     "width": 6,
+     "source": "order1_public_market_index",
+     "shift": 0,
+     "lane": 12,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order1_client_order_index",
+     "id": 26,
+     "width": 6,
+     "source": "order1_client_order_index",
+     "shift": 0,
+     "lane": 13,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order1_base_amount",
+     "id": 27,
+     "width": 6,
+     "source": "order1_base_amount",
+     "shift": 0,
+     "lane": 14,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order1_price",
+     "id": 28,
+     "width": 4,
+     "source": "order1_price",
+     "shift": 0,
+     "lane": 15,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order1_is_ask",
+     "id": 29,
+     "width": 1,
+     "source": "order1_is_ask",
+     "shift": 0,
+     "lane": 15,
+     "selector_offset": 5,
+     "offset": 6
+    },
+    {
+     "name": "order1_order_type",
+     "id": 30,
+     "width": 1,
+     "source": "order1_order_type",
+     "shift": 0,
+     "lane": 16,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order1_time_in_force",
+     "id": 31,
+     "width": 1,
+     "source": "order1_time_in_force",
+     "shift": 0,
+     "lane": 16,
+     "selector_offset": 2,
+     "offset": 3
+    },
+    {
+     "name": "order1_reduce_only",
+     "id": 32,
+     "width": 1,
+     "source": "order1_reduce_only",
+     "shift": 0,
+     "lane": 16,
+     "selector_offset": 4,
+     "offset": 5
+    },
+    {
+     "name": "order1_trigger_price",
+     "id": 33,
+     "width": 4,
+     "source": "order1_trigger_price",
+     "shift": 0,
+     "lane": 17,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order1_order_expiry",
+     "id": 34,
+     "width": 6,
+     "source": "order1_order_expiry",
+     "shift": 0,
+     "lane": 18,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order2_public_market_index",
+     "id": 25,
+     "width": 6,
+     "source": "order2_public_market_index",
+     "shift": 0,
+     "lane": 19,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order2_client_order_index",
+     "id": 26,
+     "width": 6,
+     "source": "order2_client_order_index",
+     "shift": 0,
+     "lane": 20,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order2_base_amount",
+     "id": 27,
+     "width": 6,
+     "source": "order2_base_amount",
+     "shift": 0,
+     "lane": 21,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order2_price",
+     "id": 28,
+     "width": 4,
+     "source": "order2_price",
+     "shift": 0,
+     "lane": 22,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order2_is_ask",
+     "id": 29,
+     "width": 1,
+     "source": "order2_is_ask",
+     "shift": 0,
+     "lane": 22,
+     "selector_offset": 5,
+     "offset": 6
+    },
+    {
+     "name": "order2_order_type",
+     "id": 30,
+     "width": 1,
+     "source": "order2_order_type",
+     "shift": 0,
+     "lane": 23,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order2_time_in_force",
+     "id": 31,
+     "width": 1,
+     "source": "order2_time_in_force",
+     "shift": 0,
+     "lane": 23,
+     "selector_offset": 2,
+     "offset": 3
+    },
+    {
+     "name": "order2_reduce_only",
+     "id": 32,
+     "width": 1,
+     "source": "order2_reduce_only",
+     "shift": 0,
+     "lane": 23,
+     "selector_offset": 4,
+     "offset": 5
+    },
+    {
+     "name": "order2_trigger_price",
+     "id": 33,
+     "width": 4,
+     "source": "order2_trigger_price",
+     "shift": 0,
+     "lane": 24,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order2_order_expiry",
+     "id": 34,
+     "width": 6,
+     "source": "order2_order_expiry",
+     "shift": 0,
+     "lane": 25,
+     "selector_offset": 0,
+     "offset": 1
+    }
+   ]
+  },
+  {
+   "name": "update_margin",
+   "tx_type": 29,
+   "lanes": 7,
+   "fields": [
+    {
+     "name": "public_market_index",
+     "id": 25,
+     "width": 6,
+     "source": "public_market_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "usdc_amount_lo32",
+     "id": 43,
+     "width": 4,
+     "source": "usdc_amount_lo32",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "usdc_amount_hi32",
+     "id": 44,
+     "width": 4,
+     "source": "usdc_amount_hi32",
+     "shift": 0,
+     "lane": 6,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "direction",
+     "id": 45,
+     "width": 1,
+     "source": "direction",
+     "shift": 0,
+     "lane": 6,
+     "selector_offset": 5,
+     "offset": 6
+    }
+   ]
+  },
+  {
+   "name": "create_staking_pool",
+   "tx_type": 33,
+   "lanes": 6,
+   "fields": [
+    {
+     "name": "initial_total_shares",
+     "id": 12,
+     "width": 6,
+     "source": "initial_total_shares",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "min_operator_share_rate",
+     "id": 13,
+     "width": 2,
+     "source": "min_operator_share_rate",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    }
+   ]
+  },
+  {
+   "name": "stake_assets",
+   "tx_type": 35,
+   "lanes": 7,
+   "fields": [
+    {
+     "name": "staking_pool_index",
+     "id": 46,
+     "width": 6,
+     "source": "staking_pool_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "share_amount_lo32",
+     "id": 38,
+     "width": 4,
+     "source": "share_amount",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "share_amount_hi32",
+     "id": 39,
+     "width": 4,
+     "source": "share_amount",
+     "shift": 32,
+     "lane": 6,
+     "selector_offset": 0,
+     "offset": 1
+    }
+   ]
+  },
+  {
+   "name": "unstake_assets",
+   "tx_type": 36,
+   "lanes": 7,
+   "fields": [
+    {
+     "name": "staking_pool_index",
+     "id": 46,
+     "width": 6,
+     "source": "staking_pool_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "share_amount_lo32",
+     "id": 38,
+     "width": 4,
+     "source": "share_amount",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "share_amount_hi32",
+     "id": 39,
+     "width": 4,
+     "source": "share_amount",
+     "shift": 32,
+     "lane": 6,
+     "selector_offset": 0,
+     "offset": 1
+    }
+   ]
+  },
+  {
+   "name": "update_account_config",
+   "tx_type": 41,
+   "lanes": 5,
+   "fields": [
+    {
+     "name": "account_trading_mode",
+     "id": 47,
+     "width": 1,
+     "source": "account_trading_mode",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    }
+   ]
+  },
+  {
+   "name": "update_account_asset_config",
+   "tx_type": 42,
+   "lanes": 5,
+   "fields": [
+    {
+     "name": "asset_index",
+     "id": 17,
+     "width": 2,
+     "source": "asset_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "asset_margin_mode",
+     "id": 48,
+     "width": 1,
+     "source": "asset_margin_mode",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 3,
+     "offset": 4
+    }
+   ]
+  },
+  {
+   "name": "strategy_transfer",
+   "tx_type": 43,
+   "lanes": 7,
+   "fields": [
+    {
+     "name": "from_strategy_index",
+     "id": 49,
+     "width": 1,
+     "source": "from_strategy_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "to_strategy_index",
+     "id": 50,
+     "width": 1,
+     "source": "to_strategy_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 2,
+     "offset": 3
+    },
+    {
+     "name": "asset_index",
+     "id": 17,
+     "width": 2,
+     "source": "asset_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 4,
+     "offset": 5
+    },
+    {
+     "name": "amount_lo32",
+     "id": 20,
+     "width": 4,
+     "source": "amount_lo32",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "amount_hi32",
+     "id": 21,
+     "width": 4,
+     "source": "amount_hi32",
+     "shift": 0,
+     "lane": 6,
+     "selector_offset": 0,
+     "offset": 1
+    }
+   ]
+  },
+  {
+   "name": "update_market_config",
+   "tx_type": 44,
+   "lanes": 6,
+   "fields": [
+    {
+     "name": "public_market_index",
+     "id": 25,
+     "width": 6,
+     "source": "public_market_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "strategy_index",
+     "id": 51,
+     "width": 1,
+     "source": "strategy_index",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "market_flags",
+     "id": 52,
+     "width": 1,
+     "source": "market_flags",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 2,
+     "offset": 3
+    },
+    {
+     "name": "funding_premium_multiplier",
+     "id": 53,
+     "width": 2,
+     "source": "funding_premium_multiplier",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 4,
+     "offset": 5
+    }
+   ]
+  },
+  {
+   "name": "approve_integrator",
+   "tx_type": 45,
+   "lanes": 10,
+   "fields": [
+    {
+     "name": "integrator_account_index",
+     "id": 54,
+     "width": 6,
+     "source": "integrator_account_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "max_perps_taker_fee",
+     "id": 55,
+     "width": 4,
+     "source": "max_perps_taker_fee",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "max_perps_maker_fee",
+     "id": 56,
+     "width": 4,
+     "source": "max_perps_maker_fee",
+     "shift": 0,
+     "lane": 6,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "max_spot_taker_fee",
+     "id": 57,
+     "width": 4,
+     "source": "max_spot_taker_fee",
+     "shift": 0,
+     "lane": 7,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "max_spot_maker_fee",
+     "id": 58,
+     "width": 4,
+     "source": "max_spot_maker_fee",
+     "shift": 0,
+     "lane": 8,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "approval_expiry",
+     "id": 59,
+     "width": 6,
+     "source": "approval_expiry",
+     "shift": 0,
+     "lane": 9,
+     "selector_offset": 0,
+     "offset": 1
+    }
+   ]
+  },
+  {
+   "name": "update_asset_config",
+   "tx_type": 48,
+   "lanes": 9,
+   "fields": [
+    {
+     "name": "asset_index",
+     "id": 17,
+     "width": 2,
+     "source": "asset_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "global_supply_cap_lo32",
+     "id": 60,
+     "width": 4,
+     "source": "global_supply_cap",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "global_supply_cap_hi32",
+     "id": 61,
+     "width": 4,
+     "source": "global_supply_cap",
+     "shift": 32,
+     "lane": 6,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "user_supply_cap_lo32",
+     "id": 62,
+     "width": 4,
+     "source": "user_supply_cap",
+     "shift": 0,
+     "lane": 7,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "user_supply_cap_hi32",
+     "id": 63,
+     "width": 4,
+     "source": "user_supply_cap",
+     "shift": 32,
+     "lane": 8,
+     "selector_offset": 0,
+     "offset": 1
+    }
+   ]
+  },
+  {
+   "name": "create_market",
+   "tx_type": 49,
+   "lanes": 21,
+   "fields": [
+    {
+     "name": "market_index",
+     "id": 64,
+     "width": 2,
+     "source": "market_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "market_type",
+     "id": 65,
+     "width": 1,
+     "source": "market_type",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 3,
+     "offset": 4
+    },
+    {
+     "name": "base_asset_id",
+     "id": 66,
+     "width": 2,
+     "source": "base_asset_id",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "quote_asset_id",
+     "id": 67,
+     "width": 2,
+     "source": "quote_asset_id",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 3,
+     "offset": 4
+    },
+    {
+     "name": "start_timestamp",
+     "id": 68,
+     "width": 6,
+     "source": "start_timestamp",
+     "shift": 0,
+     "lane": 6,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "end_timestamp",
+     "id": 69,
+     "width": 6,
+     "source": "end_timestamp",
+     "shift": 0,
+     "lane": 7,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "size_extension_multiplier_lo32",
+     "id": 70,
+     "width": 4,
+     "source": "size_extension_multiplier",
+     "shift": 0,
+     "lane": 8,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "size_extension_multiplier_hi24",
+     "id": 71,
+     "width": 3,
+     "source": "size_extension_multiplier",
+     "shift": 32,
+     "lane": 9,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "quote_extension_multiplier_lo32",
+     "id": 72,
+     "width": 4,
+     "source": "quote_extension_multiplier",
+     "shift": 0,
+     "lane": 10,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "quote_extension_multiplier_hi24",
+     "id": 73,
+     "width": 3,
+     "source": "quote_extension_multiplier",
+     "shift": 32,
+     "lane": 11,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "settlement_cap",
+     "id": 74,
+     "width": 4,
+     "source": "settlement_cap",
+     "shift": 0,
+     "lane": 12,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "settlement_type",
+     "id": 75,
+     "width": 1,
+     "source": "settlement_type",
+     "shift": 0,
+     "lane": 12,
+     "selector_offset": 5,
+     "offset": 6
+    },
+    {
+     "name": "default_price",
+     "id": 76,
+     "width": 4,
+     "source": "default_price",
+     "shift": 0,
+     "lane": 13,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "taker_fee",
+     "id": 77,
+     "width": 4,
+     "source": "taker_fee",
+     "shift": 0,
+     "lane": 14,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "maker_fee",
+     "id": 78,
+     "width": 4,
+     "source": "maker_fee",
+     "shift": 0,
+     "lane": 15,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "min_base_amount",
+     "id": 79,
+     "width": 6,
+     "source": "min_base_amount",
+     "shift": 0,
+     "lane": 16,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "min_quote_amount",
+     "id": 80,
+     "width": 6,
+     "source": "min_quote_amount",
+     "shift": 0,
+     "lane": 17,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order_quote_limit",
+     "id": 81,
+     "width": 6,
+     "source": "order_quote_limit",
+     "shift": 0,
+     "lane": 18,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "open_interest_limit_lo32",
+     "id": 82,
+     "width": 4,
+     "source": "open_interest_limit",
+     "shift": 0,
+     "lane": 19,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "open_interest_limit_hi24",
+     "id": 83,
+     "width": 3,
+     "source": "open_interest_limit",
+     "shift": 32,
+     "lane": 20,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "is_frozen",
+     "id": 84,
+     "width": 1,
+     "source": "is_frozen",
+     "shift": 0,
+     "lane": 20,
+     "selector_offset": 4,
+     "offset": 5
+    }
+   ]
+  },
+  {
+   "name": "settle_outcome",
+   "tx_type": 50,
+   "lanes": 7,
+   "fields": [
+    {
+     "name": "market_index",
+     "id": 64,
+     "width": 2,
+     "source": "market_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "public_market_index",
+     "id": 25,
+     "width": 6,
+     "source": "public_market_index",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "settlement_price",
+     "id": 85,
+     "width": 4,
+     "source": "settlement_price",
+     "shift": 0,
+     "lane": 6,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "is_refund",
+     "id": 86,
+     "width": 1,
+     "source": "is_refund",
+     "shift": 0,
+     "lane": 6,
+     "selector_offset": 5,
+     "offset": 6
+    }
+   ]
+  },
+  {
+   "name": "update_market",
+   "tx_type": 52,
+   "lanes": 16,
+   "fields": [
+    {
+     "name": "market_index",
+     "id": 64,
+     "width": 2,
+     "source": "market_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "public_market_index",
+     "id": 25,
+     "width": 6,
+     "source": "public_market_index",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "start_timestamp",
+     "id": 68,
+     "width": 6,
+     "source": "start_timestamp",
+     "shift": 0,
+     "lane": 6,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "end_timestamp",
+     "id": 69,
+     "width": 6,
+     "source": "end_timestamp",
+     "shift": 0,
+     "lane": 7,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "taker_fee",
+     "id": 77,
+     "width": 4,
+     "source": "taker_fee",
+     "shift": 0,
+     "lane": 8,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "maker_fee",
+     "id": 78,
+     "width": 4,
+     "source": "maker_fee",
+     "shift": 0,
+     "lane": 9,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "liquidation_fee",
+     "id": 87,
+     "width": 4,
+     "source": "liquidation_fee",
+     "shift": 0,
+     "lane": 10,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "min_base_amount",
+     "id": 79,
+     "width": 6,
+     "source": "min_base_amount",
+     "shift": 0,
+     "lane": 11,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "min_quote_amount",
+     "id": 80,
+     "width": 6,
+     "source": "min_quote_amount",
+     "shift": 0,
+     "lane": 12,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "order_quote_limit",
+     "id": 81,
+     "width": 6,
+     "source": "order_quote_limit",
+     "shift": 0,
+     "lane": 13,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "open_interest_limit_lo32",
+     "id": 82,
+     "width": 4,
+     "source": "open_interest_limit",
+     "shift": 0,
+     "lane": 14,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "open_interest_limit_hi24",
+     "id": 83,
+     "width": 3,
+     "source": "open_interest_limit",
+     "shift": 32,
+     "lane": 15,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "is_frozen",
+     "id": 84,
+     "width": 1,
+     "source": "is_frozen",
+     "shift": 0,
+     "lane": 15,
+     "selector_offset": 4,
+     "offset": 5
+    }
+   ]
+  },
+  {
+   "name": "update_market_slot",
+   "tx_type": 53,
+   "lanes": 7,
+   "fields": [
+    {
+     "name": "market_index",
+     "id": 64,
+     "width": 2,
+     "source": "market_index",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "market_operator_account_index",
+     "id": 88,
+     "width": 6,
+     "source": "market_operator_account_index",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "market_fee_collector_account_index",
+     "id": 89,
+     "width": 6,
+     "source": "market_fee_collector_account_index",
+     "shift": 0,
+     "lane": 6,
+     "selector_offset": 0,
+     "offset": 1
+    }
+   ]
+  },
+  {
+   "name": "change_ecdsa_pub_key",
+   "tx_type": 54,
+   "lanes": 13,
+   "fields": [
+    {
+     "name": "pub_key_x_0",
+     "id": 90,
+     "width": 4,
+     "source": "pub_key_x_0",
+     "shift": 0,
+     "lane": 4,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "pub_key_x_1",
+     "id": 91,
+     "width": 4,
+     "source": "pub_key_x_1",
+     "shift": 0,
+     "lane": 5,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "pub_key_x_2",
+     "id": 92,
+     "width": 4,
+     "source": "pub_key_x_2",
+     "shift": 0,
+     "lane": 6,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "pub_key_x_3",
+     "id": 93,
+     "width": 4,
+     "source": "pub_key_x_3",
+     "shift": 0,
+     "lane": 7,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "pub_key_x_4",
+     "id": 94,
+     "width": 4,
+     "source": "pub_key_x_4",
+     "shift": 0,
+     "lane": 8,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "pub_key_x_5",
+     "id": 95,
+     "width": 4,
+     "source": "pub_key_x_5",
+     "shift": 0,
+     "lane": 9,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "pub_key_x_6",
+     "id": 96,
+     "width": 4,
+     "source": "pub_key_x_6",
+     "shift": 0,
+     "lane": 10,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "pub_key_x_7",
+     "id": 97,
+     "width": 4,
+     "source": "pub_key_x_7",
+     "shift": 0,
+     "lane": 11,
+     "selector_offset": 0,
+     "offset": 1
+    },
+    {
+     "name": "pub_key_y_odd",
+     "id": 98,
+     "width": 1,
+     "source": "pub_key_y_odd",
+     "shift": 0,
+     "lane": 11,
+     "selector_offset": 5,
+     "offset": 6
+    },
+    {
+     "name": "key_type",
+     "id": 99,
+     "width": 1,
+     "source": "key_type",
+     "shift": 0,
+     "lane": 12,
+     "selector_offset": 0,
+     "offset": 1
+    }
+   ]
+  }
+ ]
+}

@@ -68,24 +68,29 @@ type apiKeyCacheKey struct {
 	apiKeyIndex  uint8
 }
 
+type cachedApiKey struct {
+	publicKey string
+	keyType   uint8
+}
+
 var (
 	apiKeyCacheMu sync.RWMutex
-	apiKeyCache   = make(map[apiKeyCacheKey]string)
+	apiKeyCache   = make(map[apiKeyCacheKey]cachedApiKey)
 )
 
-func (c *client) GetApiKey(accountIndex int64, apiKeyIndex uint8) (string, error) {
+func (c *client) GetApiKey(accountIndex int64, apiKeyIndex uint8) (string, uint8, error) {
 	cacheKey := apiKeyCacheKey{accountIndex: accountIndex, apiKeyIndex: apiKeyIndex}
 
 	apiKeyCacheMu.RLock()
 	if cached, ok := apiKeyCache[cacheKey]; ok {
 		apiKeyCacheMu.RUnlock()
-		return cached, nil
+		return cached.publicKey, cached.keyType, nil
 	}
 	apiKeyCacheMu.RUnlock()
 
 	result := &AccountApiKeys{}
 	if err := c.getAndParseL2HTTPResponse("api/v1/apikeys", map[string]any{"account_index": accountIndex}, result); err != nil {
-		return "", err
+		return "", 0, err
 	}
 
 	apiKeyCacheMu.Lock()
@@ -95,14 +100,14 @@ func (c *client) GetApiKey(accountIndex int64, apiKeyIndex uint8) (string, error
 		}
 	}
 	for _, apiKey := range result.ApiKeys {
-		apiKeyCache[apiKeyCacheKey{accountIndex: accountIndex, apiKeyIndex: apiKey.ApiKeyIndex}] = apiKey.PublicKey
+		apiKeyCache[apiKeyCacheKey{accountIndex: accountIndex, apiKeyIndex: apiKey.ApiKeyIndex}] = cachedApiKey{publicKey: apiKey.PublicKey, keyType: apiKey.KeyType}
 	}
 	key, ok := apiKeyCache[cacheKey]
 	apiKeyCacheMu.Unlock()
 	if !ok {
-		return "", fmt.Errorf("no api key returned for index %d", apiKeyIndex)
+		return "", 0, fmt.Errorf("no api key returned for index %d", apiKeyIndex)
 	}
-	return key, nil
+	return key.publicKey, key.keyType, nil
 }
 
 func (c *client) InvalidateApiKeys(accountIndex int64) {

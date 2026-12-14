@@ -6,6 +6,7 @@ package txtypes
 import (
 	"fmt"
 
+	"github.com/elliottech/lighter-go/signer"
 	g "github.com/elliottech/poseidon_crypto/field/goldilocks"
 	p2 "github.com/elliottech/poseidon_crypto/hash/poseidon2_goldilocks_plonky2"
 	"github.com/ethereum/go-ethereum/common"
@@ -18,7 +19,10 @@ type L2ChangeECDSAPubKeyTxInfo struct {
 	ApiKeyIndex  uint8
 
 	PubKey [33]byte
-	L1Sig  string
+	// Key type installed: signer.KeyTypeECDSA (also when omitted) or signer.KeyTypeECDSAKeccak.
+	// The installed key signs this tx, with the tx hash of its type.
+	KeyType uint8 `json:",omitempty"`
+	L1Sig   string
 
 	ExpiredAt  int64
 	Nonce      int64
@@ -70,6 +74,10 @@ func (txInfo *L2ChangeECDSAPubKeyTxInfo) Validate() error {
 		return ErrExpiredAtInvalid
 	}
 
+	if txInfo.KeyType != 0 && txInfo.KeyType != signer.KeyTypeECDSA && txInfo.KeyType != signer.KeyTypeECDSAKeccak {
+		return ErrPubKeyInvalid
+	}
+
 	if !IsValidECDSAPubKey(txInfo.PubKey) {
 		return ErrPubKeyInvalid
 	}
@@ -87,6 +95,9 @@ func (txInfo *L2ChangeECDSAPubKeyTxInfo) GetL1SignatureBody(chainId uint32) stri
 		getHex10FromUint64(uint64(txInfo.ExpiredAt)),
 		getHex10FromUint64(uint64(chainId)),
 	)
+	if txInfo.InstalledKeyType() == signer.KeyTypeECDSAKeccak {
+		signatureBody += fmt.Sprintf(TemplateChangeECDSAPubKeyKeyType, getHex10FromUint64(uint64(signer.KeyTypeECDSAKeccak)))
+	}
 	return signatureBody
 }
 
@@ -113,4 +124,12 @@ func (txInfo *L2ChangeECDSAPubKeyTxInfo) Hash(lighterChainId uint32) (msgHash []
 
 	txHash := p2.HashToQuinticExtension(elems)
 	return txInfo.L2TxAttributes.AggregateTxHash(txHash)
+}
+
+// InstalledKeyType is the key type the api key has after this tx.
+func (txInfo *L2ChangeECDSAPubKeyTxInfo) InstalledKeyType() uint8 {
+	if txInfo.KeyType == signer.KeyTypeECDSAKeccak {
+		return signer.KeyTypeECDSAKeccak
+	}
+	return signer.KeyTypeECDSA
 }

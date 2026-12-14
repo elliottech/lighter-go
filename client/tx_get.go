@@ -66,14 +66,14 @@ func (c *TxClient) GetChangeECDSAPubKeyTransaction(tx *types.ChangeECDSAPubKeyRe
 
 	if !txtypes.IsZeroECDSAPubKey(txInfo.PubKey) {
 		// Non revoke change ECDSA pubkey transaction must be signed by the new key.
-		msgHash, err := txInfo.Hash(c.chainId)
+		digest, err := c.ecdsaSignedDigest(txInfo)
 		if err != nil {
 			return nil, fmt.Errorf("failed to hash tx info for signature validation. error: %v", err)
 		}
 		if len(txInfo.Sig) != signer.ECDSASignatureLength {
 			return nil, fmt.Errorf("invalid ecdsa signature length: %d", len(txInfo.Sig))
 		}
-		if !crypto.VerifySignature(txInfo.PubKey[:], signer.ECDSASigningHash(msgHash), txInfo.Sig) {
+		if !crypto.VerifySignature(txInfo.PubKey[:], digest, txInfo.Sig) {
 			return nil, fmt.Errorf("failed to validate ecdsa signature: the key manager does not hold the installed key")
 		}
 	}
@@ -325,13 +325,14 @@ func (c *TxClient) GetApproveIntegratorTx(tx *types.ApproveIntegratorTxReq, ops 
 		return nil, err
 	}
 
-	msgHash, _ := txInfo.Hash(c.chainId)
 	pk := c.keyManager.PubKeyBytes()
-	if c.keyManager.KeyType() == signer.KeyTypeECDSA {
-		if !crypto.VerifySignature(pk, signer.ECDSASigningHash(msgHash), txInfo.Sig) {
+	if c.keyManager.KeyType() != signer.KeyTypeSchnorr {
+		digest, err := c.ecdsaSignedDigest(txInfo)
+		if err != nil || !crypto.VerifySignature(pk, digest, txInfo.Sig) {
 			return nil, fmt.Errorf("failed to validate signature")
 		}
 	} else {
+		msgHash, _ := txInfo.Hash(c.chainId)
 		if err := schnorr.Validate(pk, msgHash, txInfo.Sig); err != nil {
 			return nil, fmt.Errorf("failed to validate signature. error: %v", err)
 		}
@@ -362,4 +363,17 @@ func (c *TxClient) GetUpdateAccountAssetConfigTransaction(tx *types.UpdateAccoun
 		return nil, err
 	}
 	return txInfo, nil
+}
+
+// The 32-byte digest the ECDSA key of this client signs for a tx: the personal_sign digest of the
+// Poseidon2 tx hash, or the Keccak signing hash itself for an ECDSA-Keccak key.
+func (c *TxClient) ecdsaSignedDigest(txInfo txtypes.TxInfo) ([]byte, error) {
+	if c.keyManager.KeyType() == signer.KeyTypeECDSAKeccak {
+		return txtypes.KeccakSigningHash(txInfo, c.chainId)
+	}
+	txHash, err := txInfo.Hash(c.chainId)
+	if err != nil {
+		return nil, err
+	}
+	return signer.ECDSASigningHash(txHash), nil
 }

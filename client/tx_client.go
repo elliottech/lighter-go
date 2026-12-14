@@ -27,6 +27,16 @@ type TxClient struct {
 // NewTxClient is linked to a specific (account, apiKey) pair
 // apiKeyPrivateKey should be hex-encoded bytes generated using `hexutil.Encode(TxClient.GetKeyManager().PrvKeyBytes())`
 func NewTxClient(apiClient MinimalHTTPClient, apiKeyPrivateKey string, accountIndex int64, apiKeyIndex uint8, chainId uint32) (*TxClient, error) {
+	return newTxClient(apiClient, apiKeyPrivateKey, accountIndex, apiKeyIndex, chainId, false)
+}
+
+// NewECDSAKeccakTxClient is NewTxClient for an ECDSA-Keccak api key (signer.KeyTypeECDSAKeccak): the
+// 32-byte secp256k1 private key signs the Keccak signing hash of its txs directly.
+func NewECDSAKeccakTxClient(apiClient MinimalHTTPClient, apiKeyPrivateKey string, accountIndex int64, apiKeyIndex uint8, chainId uint32) (*TxClient, error) {
+	return newTxClient(apiClient, apiKeyPrivateKey, accountIndex, apiKeyIndex, chainId, true)
+}
+
+func newTxClient(apiClient MinimalHTTPClient, apiKeyPrivateKey string, accountIndex int64, apiKeyIndex uint8, chainId uint32, keccak bool) (*TxClient, error) {
 	// remove 0x from private key, if any, and parse to bytes
 	if len(apiKeyPrivateKey) < 2 {
 		return nil, fmt.Errorf("empty private key")
@@ -42,10 +52,14 @@ func NewTxClient(apiClient MinimalHTTPClient, apiKeyPrivateKey string, accountIn
 
 	// 32-byte private keys are secp256k1 ECDSA api keys, 40-byte ones are (deprecated) Schnorr api keys
 	var keyManager signer.KeyManager
-	switch len(b) {
-	case 32:
+	switch {
+	case keccak && len(b) == 32:
+		keyManager, err = signer.NewECDSAKeccakKeyManager(apiKeyPrivateKey)
+	case keccak:
+		return nil, fmt.Errorf("invalid private key length: expected 32 (ECDSA-Keccak) bytes, got %v", len(b))
+	case len(b) == 32:
 		keyManager, err = signer.NewECDSAKeyManager(apiKeyPrivateKey)
-	case 40:
+	case len(b) == 40:
 		fmt.Fprintln(os.Stderr, "lighter: Schnorr API keys are deprecated, use an ECDSA key (GenerateAPIKey / create_api_key)")
 		keyManager, err = signer.NewKeyManager(b)
 	default:

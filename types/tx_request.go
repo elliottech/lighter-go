@@ -251,13 +251,33 @@ func ConstructAuthToken(key signer.Signer, deadline time.Time, ops *TransactOpts
 		msgHash = p2.HashToQuinticExtension(msgInField).ToLittleEndianBytes()
 	}
 
-	signatureBytes, err := key.Sign(msgHash, p2.NewPoseidon2())
+	var signatureBytes []byte
+	var err error
+	if km, ok := key.(*signer.ECDSAKeyManager); ok {
+		// not a tx: both ECDSA key types sign the auth token with personal_sign
+		signatureBytes, err = km.SignMessage(msgHash)
+	} else {
+		signatureBytes, err = key.Sign(msgHash, p2.NewPoseidon2())
+	}
 	if err != nil {
 		return "", err
 	}
 	signature := ethCommon.Bytes2Hex(signatureBytes)
 
 	return fmt.Sprintf("%v:%v", message, signature), err
+}
+
+// Signs a tx whose tx hash is `txHash`. The key type of the signer selects what it signs: the tx
+// hash, or for an ECDSA-Keccak key the Keccak signing hash. A plain Signer is a Schnorr key.
+func signTx(key signer.Signer, tx txtypes.TxInfo, lighterChainId uint32, txHash []byte) ([]byte, error) {
+	if km, ok := key.(signer.KeyManager); ok && km.KeyType() == signer.KeyTypeECDSAKeccak {
+		signingHash, err := txtypes.KeccakSigningHash(tx, lighterChainId)
+		if err != nil {
+			return nil, err
+		}
+		return key.Sign(signingHash, p2.NewPoseidon2())
+	}
+	return key.Sign(txHash, p2.NewPoseidon2())
 }
 
 func ConstructL2TxAttributes(attr *L2TxAttributes) txtypes.L2TxAttributes {
@@ -313,7 +333,7 @@ func ConstructChangePubKeyTx(key signer.KeyManager, lighterChainId uint32, tx *C
 	convertedTx.SignedHash = ethCommon.Bytes2Hex(msgHash)
 
 	if key != nil {
-		signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+		signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 		if err != nil {
 			return nil, err
 		}
@@ -325,7 +345,7 @@ func ConstructChangePubKeyTx(key signer.KeyManager, lighterChainId uint32, tx *C
 
 // The tx is signed by the key it installs, so `key` must be the ECDSA key manager of `tx.PubKey`.
 func ConstructChangeECDSAPubKeyTx(key signer.KeyManager, lighterChainId uint32, tx *ChangeECDSAPubKeyReq, ops *TransactOpts) (*txtypes.L2ChangeECDSAPubKeyTxInfo, error) {
-	if key != nil && key.KeyType() != signer.KeyTypeECDSA {
+	if key != nil && key.KeyType() != signer.KeyTypeECDSA && key.KeyType() != signer.KeyTypeECDSAKeccak {
 		return nil, fmt.Errorf("key manager must be of type ECDSA to sign ChangeECDSAPubKeyTx")
 	}
 
@@ -342,7 +362,7 @@ func ConstructChangeECDSAPubKeyTx(key signer.KeyManager, lighterChainId uint32, 
 	convertedTx.SignedHash = ethCommon.Bytes2Hex(msgHash)
 
 	if key != nil {
-		signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+		signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 		if err != nil {
 			return nil, err
 		}
@@ -364,7 +384,7 @@ func ConstructCreateSubAccountTx(key signer.Signer, lighterChainId uint32, ops *
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -386,7 +406,7 @@ func ConstructCreatePublicPoolTx(key signer.Signer, lighterChainId uint32, tx *C
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -408,7 +428,7 @@ func ConstructUpdatePublicPoolTx(key signer.Signer, lighterChainId uint32, tx *U
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -430,7 +450,7 @@ func ConstructWithdrawTx(key signer.Signer, lighterChainId uint32, tx *WithdrawT
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -452,7 +472,7 @@ func ConstructCreateOrderTx(key signer.Signer, lighterChainId uint32, tx *Create
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -474,7 +494,7 @@ func ConstructL2CreateGroupedOrdersTx(key signer.Signer, lighterChainId uint32, 
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -496,7 +516,7 @@ func ConstructL2CancelOrderTx(key signer.Signer, lighterChainId uint32, tx *Canc
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -518,7 +538,7 @@ func ConstructL2ModifyOrderTx(key signer.Signer, lighterChainId uint32, tx *Modi
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -540,7 +560,7 @@ func ConstructStakeAssetsTx(key signer.Signer, lighterChainId uint32, tx *StakeA
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -562,7 +582,7 @@ func ConstructUnstakeAssetsTx(key signer.Signer, lighterChainId uint32, tx *Unst
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -584,7 +604,7 @@ func ConstructL2CancelAllOrdersTx(key signer.Signer, lighterChainId uint32, tx *
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -607,7 +627,7 @@ func ConstructApproveIntegratorTx(key signer.Signer, lighterChainId uint32, tx *
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -629,7 +649,7 @@ func ConstructTransferTx(key signer.Signer, lighterChainId uint32, tx *TransferT
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -651,7 +671,7 @@ func ConstructMintSharesTx(key signer.Signer, lighterChainId uint32, tx *MintSha
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -673,7 +693,7 @@ func ConstructBurnSharesTx(key signer.Signer, lighterChainId uint32, tx *BurnSha
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -695,7 +715,7 @@ func ConstructUpdateLeverageTx(key signer.Signer, lighterChainId uint32, tx *Upd
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -720,7 +740,7 @@ func ConstructBinaryOptionsOperatorCreateMarketTx(key signer.Signer, lighterChai
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -742,7 +762,7 @@ func ConstructBinaryOptionsOperatorSettleMarketTx(key signer.Signer, lighterChai
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -764,7 +784,7 @@ func ConstructBinaryOptionsOperatorUpdateMarketTx(key signer.Signer, lighterChai
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -786,7 +806,7 @@ func ConstructUpdateMarginTx(key signer.Signer, lighterChainId uint32, tx *Updat
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -808,7 +828,7 @@ func ConstructUpdateAccountConfigTx(key signer.Signer, lighterChainId uint32, tx
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -830,7 +850,7 @@ func ConstructUpdateAccountAssetConfigTx(key signer.Signer, lighterChainId uint3
 		return nil, err
 	}
 
-	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	signature, err := signTx(key, convertedTx, lighterChainId, msgHash)
 	if err != nil {
 		return nil, err
 	}
@@ -1003,6 +1023,10 @@ func ConvertChangeECDSAPubKeyTx(tx *ChangeECDSAPubKeyReq, key signer.KeyManager,
 		t.PubKey = *tx.PubKey
 	} else if key != nil {
 		copy(t.PubKey[:], key.PubKeyBytes())
+	}
+	// The slot holds a key of the type of the key that signs this tx.
+	if key != nil && key.KeyType() == signer.KeyTypeECDSAKeccak {
+		t.KeyType = signer.KeyTypeECDSAKeccak
 	}
 	return t
 }

@@ -11,7 +11,6 @@ import (
 	schnorr "github.com/elliottech/poseidon_crypto/signature/schnorr"
 	"github.com/ethereum/go-ethereum/common/hexutil"
 	"github.com/ethereum/go-ethereum/crypto"
-
 )
 
 // SharedClientManager holds the global txClient and backupTxClients
@@ -86,7 +85,20 @@ func CreateClient(httpClient MinimalHTTPClient, privateKey string, chainId uint3
 		return nil, fmt.Errorf("invalid account index")
 	}
 
-	txClientInstance, err := NewTxClient(httpClient, privateKey, accountIndex, apiKeyIndex, chainId)
+	return createClient(httpClient, privateKey, chainId, apiKeyIndex, accountIndex, false)
+}
+
+// CreateECDSAKeccakClient is CreateClient for an ECDSA-Keccak api key, which signs the Keccak signing hash of a tx; the tx hash stays the Poseidon2 one.
+func CreateECDSAKeccakClient(httpClient MinimalHTTPClient, privateKey string, chainId uint32, apiKeyIndex uint8, accountIndex int64) (*TxClient, error) {
+	if accountIndex <= 0 {
+		return nil, fmt.Errorf("invalid account index")
+	}
+
+	return createClient(httpClient, privateKey, chainId, apiKeyIndex, accountIndex, true)
+}
+
+func createClient(httpClient MinimalHTTPClient, privateKey string, chainId uint32, apiKeyIndex uint8, accountIndex int64, keccak bool) (*TxClient, error) {
+	txClientInstance, err := newTxClient(httpClient, privateKey, accountIndex, apiKeyIndex, chainId, keccak)
 	if err != nil {
 		return nil, fmt.Errorf("error occurred when creating TxClient. err: %v", err)
 	}
@@ -114,7 +126,7 @@ func (c *TxClient) Check() error {
 		return fmt.Errorf("apiClient should not be nil")
 	}
 	// check that the API key registered on Lighter matches this one
-	publicKey, err := c.HTTP().GetApiKey(c.accountIndex, c.apiKeyIndex)
+	publicKey, keyType, err := c.HTTP().GetApiKey(c.accountIndex, c.apiKeyIndex)
 	if err != nil {
 		return fmt.Errorf("failed to get Api Keys. err: %v", err)
 	}
@@ -125,23 +137,25 @@ func (c *TxClient) Check() error {
 		address := ecdsaKey.Address()
 		pubKeyStr = hex.EncodeToString(address[:])
 	}
-	matches := func(publicKey string) bool {
-		return strings.EqualFold(strings.TrimPrefix(publicKey, "0x"), pubKeyStr)
+	// Both ECDSA key types of one secp256k1 key have the same address, so the key type is compared too.
+	ownKeyType := c.GetKeyManager().KeyType()
+	matches := func(publicKey string, keyType uint8) bool {
+		return keyType == ownKeyType && strings.EqualFold(strings.TrimPrefix(publicKey, "0x"), pubKeyStr)
 	}
 
-	if matches(publicKey) {
+	if matches(publicKey, keyType) {
 		return nil
 	}
 
 	// Cached value may be stale (e.g. api keys were rotated server-side).
 	// Bust the cache and let GetApiKey refetch.
 	c.HTTP().InvalidateApiKeys(c.accountIndex)
-	publicKey, err = c.HTTP().GetApiKey(c.accountIndex, c.apiKeyIndex)
+	publicKey, keyType, err = c.HTTP().GetApiKey(c.accountIndex, c.apiKeyIndex)
 	if err != nil {
 		return fmt.Errorf("failed to get Api Keys. err: %v", err)
 	}
-	if !matches(publicKey) {
-		return fmt.Errorf("private key does not match the one on Lighter. ownPubKey: %s response: %+v", pubKeyStr, publicKey)
+	if !matches(publicKey, keyType) {
+		return fmt.Errorf("private key does not match the one on Lighter. ownPubKey: %s ownKeyType: %d response: %+v keyType: %d", pubKeyStr, ownKeyType, publicKey, keyType)
 	}
 	return nil
 }
