@@ -1,5 +1,5 @@
 {
- "version": 129,
+ "version": 130,
  "header": [
   {
    "name": "version",
@@ -15,7 +15,7 @@
   },
   {
    "name": "nonce",
-   "width": 8
+   "width": 6
   },
   {
    "name": "expired_at",
@@ -37,23 +37,73 @@
    "fields": [
     {
      "name": "pub_key_0",
-     "width": 8
+     "width": 8,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 4
+      },
+      {
+       "selector": 2,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "pub_key_1",
-     "width": 8
+     "width": 8,
+     "parts": [
+      {
+       "selector": 3,
+       "width": 4
+      },
+      {
+       "selector": 4,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "pub_key_2",
-     "width": 8
+     "width": 8,
+     "parts": [
+      {
+       "selector": 5,
+       "width": 4
+      },
+      {
+       "selector": 6,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "pub_key_3",
-     "width": 8
+     "width": 8,
+     "parts": [
+      {
+       "selector": 7,
+       "width": 4
+      },
+      {
+       "selector": 8,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "pub_key_4",
-     "width": 8
+     "width": 8,
+     "parts": [
+      {
+       "selector": 9,
+       "width": 4
+      },
+      {
+       "selector": 10,
+       "width": 4
+      }
+     ]
     }
    ]
   },
@@ -68,15 +118,33 @@
    "fields": [
     {
      "name": "operator_fee",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "initial_total_shares",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "min_operator_share_rate",
-     "width": 2
+     "width": 2,
+     "parts": [
+      {
+       "selector": 3,
+       "width": 2
+      }
+     ]
     }
    ]
   },
@@ -86,19 +154,43 @@
    "fields": [
     {
      "name": "public_pool_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "status",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "operator_fee",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 3,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "min_operator_share_rate",
-     "width": 2
+     "width": 2,
+     "parts": [
+      {
+       "selector": 4,
+       "width": 2
+      }
+     ]
     }
    ]
   },
@@ -108,35 +200,83 @@
    "fields": [
     {
      "name": "to_account_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "asset_index",
-     "width": 2
+     "width": 2,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 2
+      }
+     ]
     },
     {
      "name": "from_route_type",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 3,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "to_route_type",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 4,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "amount_lo32",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 5,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "amount_hi32",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 6,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "usdc_fee_lo32",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 7,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "usdc_fee_hi32",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 8,
+       "width": 4
+      }
+     ]
     }
    ]
   },
@@ -146,19 +286,43 @@
    "fields": [
     {
      "name": "asset_index",
-     "width": 2
+     "width": 2,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 2
+      }
+     ]
     },
     {
      "name": "route_type",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "amount_lo32",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 3,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "amount_hi32",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 4,
+       "width": 4
+      }
+     ]
     }
    ]
   },
@@ -168,43 +332,103 @@
    "fields": [
     {
      "name": "public_market_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "client_order_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "base_amount",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 3,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "price",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 4,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "is_ask",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 5,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "order_type",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 6,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "time_in_force",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 7,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "reduce_only",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 8,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "trigger_price",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 9,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "order_expiry",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 10,
+       "width": 6
+      }
+     ]
     }
    ]
   },
@@ -214,11 +438,27 @@
    "fields": [
     {
      "name": "public_market_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "index",
-     "width": 7
+     "width": 8,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 4
+      },
+      {
+       "selector": 3,
+       "width": 4
+      }
+     ]
     }
    ]
   },
@@ -228,11 +468,23 @@
    "fields": [
     {
      "name": "time_in_force",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "time",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 6
+      }
+     ]
     }
    ]
   },
@@ -242,23 +494,57 @@
    "fields": [
     {
      "name": "public_market_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "index",
-     "width": 7
+     "width": 8,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 4
+      },
+      {
+       "selector": 3,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "base_amount",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 4,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "price",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 5,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "trigger_price",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 6,
+       "width": 4
+      }
+     ]
     }
    ]
   },
@@ -268,11 +554,27 @@
    "fields": [
     {
      "name": "public_pool_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "share_amount",
-     "width": 8
+     "width": 8,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 4
+      },
+      {
+       "selector": 3,
+       "width": 4
+      }
+     ]
     }
    ]
   },
@@ -282,11 +584,27 @@
    "fields": [
     {
      "name": "public_pool_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "share_amount",
-     "width": 8
+     "width": 8,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 4
+      },
+      {
+       "selector": 3,
+       "width": 4
+      }
+     ]
     }
    ]
   },
@@ -296,15 +614,33 @@
    "fields": [
     {
      "name": "public_market_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "initial_margin_fraction",
-     "width": 2
+     "width": 2,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 2
+      }
+     ]
     },
     {
      "name": "margin_mode",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 3,
+       "width": 1
+      }
+     ]
     }
    ]
   },
@@ -314,127 +650,313 @@
    "fields": [
     {
      "name": "grouping_type",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "order0_public_market_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "order0_client_order_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 3,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "order0_base_amount",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 4,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "order0_price",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 5,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "order0_is_ask",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 6,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "order0_order_type",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 7,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "order0_time_in_force",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 8,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "order0_reduce_only",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 9,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "order0_trigger_price",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 10,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "order0_order_expiry",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 11,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "order1_public_market_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 12,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "order1_client_order_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 13,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "order1_base_amount",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 14,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "order1_price",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 15,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "order1_is_ask",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 16,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "order1_order_type",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 17,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "order1_time_in_force",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 18,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "order1_reduce_only",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 19,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "order1_trigger_price",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 20,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "order1_order_expiry",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 21,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "order2_public_market_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 22,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "order2_client_order_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 23,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "order2_base_amount",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 24,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "order2_price",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 25,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "order2_is_ask",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 26,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "order2_order_type",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 27,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "order2_time_in_force",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 28,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "order2_reduce_only",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 29,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "order2_trigger_price",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 30,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "order2_order_expiry",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 31,
+       "width": 6
+      }
+     ]
     }
    ]
   },
@@ -444,19 +966,43 @@
    "fields": [
     {
      "name": "public_market_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "usdc_amount_lo32",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "usdc_amount_hi32",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 3,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "direction",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 4,
+       "width": 1
+      }
+     ]
     }
    ]
   },
@@ -466,11 +1012,23 @@
    "fields": [
     {
      "name": "initial_total_shares",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "min_operator_share_rate",
-     "width": 2
+     "width": 2,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 2
+      }
+     ]
     }
    ]
   },
@@ -480,11 +1038,27 @@
    "fields": [
     {
      "name": "staking_pool_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "share_amount",
-     "width": 8
+     "width": 8,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 4
+      },
+      {
+       "selector": 3,
+       "width": 4
+      }
+     ]
     }
    ]
   },
@@ -494,11 +1068,27 @@
    "fields": [
     {
      "name": "staking_pool_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "share_amount",
-     "width": 8
+     "width": 8,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 4
+      },
+      {
+       "selector": 3,
+       "width": 4
+      }
+     ]
     }
    ]
   },
@@ -508,7 +1098,13 @@
    "fields": [
     {
      "name": "account_trading_mode",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 1
+      }
+     ]
     }
    ]
   },
@@ -518,11 +1114,23 @@
    "fields": [
     {
      "name": "asset_index",
-     "width": 2
+     "width": 2,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 2
+      }
+     ]
     },
     {
      "name": "asset_margin_mode",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 1
+      }
+     ]
     }
    ]
   },
@@ -532,23 +1140,53 @@
    "fields": [
     {
      "name": "from_strategy_index",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "to_strategy_index",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "asset_index",
-     "width": 2
+     "width": 2,
+     "parts": [
+      {
+       "selector": 3,
+       "width": 2
+      }
+     ]
     },
     {
      "name": "amount_lo32",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 4,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "amount_hi32",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 5,
+       "width": 4
+      }
+     ]
     }
    ]
   },
@@ -558,19 +1196,43 @@
    "fields": [
     {
      "name": "public_market_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "strategy_index",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "market_flags",
-     "width": 8
+     "width": 1,
+     "parts": [
+      {
+       "selector": 3,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "funding_premium_multiplier",
-     "width": 2
+     "width": 2,
+     "parts": [
+      {
+       "selector": 4,
+       "width": 2
+      }
+     ]
     }
    ]
   },
@@ -580,27 +1242,63 @@
    "fields": [
     {
      "name": "integrator_account_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "max_perps_taker_fee",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "max_perps_maker_fee",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 3,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "max_spot_taker_fee",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 4,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "max_spot_maker_fee",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 5,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "approval_expiry",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 6,
+       "width": 6
+      }
+     ]
     }
    ]
   },
@@ -610,15 +1308,41 @@
    "fields": [
     {
      "name": "asset_index",
-     "width": 2
+     "width": 2,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 2
+      }
+     ]
     },
     {
      "name": "global_supply_cap",
-     "width": 8
+     "width": 8,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 4
+      },
+      {
+       "selector": 3,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "user_supply_cap",
-     "width": 8
+     "width": 8,
+     "parts": [
+      {
+       "selector": 4,
+       "width": 4
+      },
+      {
+       "selector": 5,
+       "width": 4
+      }
+     ]
     }
    ]
   },
@@ -628,75 +1352,195 @@
    "fields": [
     {
      "name": "market_index",
-     "width": 2
+     "width": 2,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 2
+      }
+     ]
     },
     {
      "name": "market_type",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "base_asset_id",
-     "width": 2
+     "width": 2,
+     "parts": [
+      {
+       "selector": 3,
+       "width": 2
+      }
+     ]
     },
     {
      "name": "quote_asset_id",
-     "width": 2
+     "width": 2,
+     "parts": [
+      {
+       "selector": 4,
+       "width": 2
+      }
+     ]
     },
     {
      "name": "start_timestamp",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 5,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "end_timestamp",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 6,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "size_extension_multiplier",
-     "width": 7
+     "width": 7,
+     "parts": [
+      {
+       "selector": 7,
+       "width": 4
+      },
+      {
+       "selector": 8,
+       "width": 3
+      }
+     ]
     },
     {
      "name": "quote_extension_multiplier",
-     "width": 7
+     "width": 7,
+     "parts": [
+      {
+       "selector": 9,
+       "width": 4
+      },
+      {
+       "selector": 10,
+       "width": 3
+      }
+     ]
     },
     {
      "name": "settlement_cap",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 11,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "settlement_type",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 12,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "default_price",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 13,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "taker_fee",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 14,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "maker_fee",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 15,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "min_base_amount",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 16,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "min_quote_amount",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 17,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "order_quote_limit",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 18,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "open_interest_limit",
-     "width": 7
+     "width": 7,
+     "parts": [
+      {
+       "selector": 19,
+       "width": 4
+      },
+      {
+       "selector": 20,
+       "width": 3
+      }
+     ]
     },
     {
      "name": "is_frozen",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 21,
+       "width": 1
+      }
+     ]
     }
    ]
   },
@@ -706,19 +1550,43 @@
    "fields": [
     {
      "name": "market_index",
-     "width": 2
+     "width": 2,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 2
+      }
+     ]
     },
     {
      "name": "public_market_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "settlement_price",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 3,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "is_refund",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 4,
+       "width": 1
+      }
+     ]
     }
    ]
   },
@@ -728,51 +1596,127 @@
    "fields": [
     {
      "name": "market_index",
-     "width": 2
+     "width": 2,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 2
+      }
+     ]
     },
     {
      "name": "public_market_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "start_timestamp",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 3,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "end_timestamp",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 4,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "taker_fee",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 5,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "maker_fee",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 6,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "liquidation_fee",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 7,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "min_base_amount",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 8,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "min_quote_amount",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 9,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "order_quote_limit",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 10,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "open_interest_limit",
-     "width": 7
+     "width": 7,
+     "parts": [
+      {
+       "selector": 11,
+       "width": 4
+      },
+      {
+       "selector": 12,
+       "width": 3
+      }
+     ]
     },
     {
      "name": "is_frozen",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 13,
+       "width": 1
+      }
+     ]
     }
    ]
   },
@@ -782,15 +1726,33 @@
    "fields": [
     {
      "name": "market_index",
-     "width": 2
+     "width": 2,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 2
+      }
+     ]
     },
     {
      "name": "market_operator_account_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 6
+      }
+     ]
     },
     {
      "name": "market_fee_collector_account_index",
-     "width": 6
+     "width": 6,
+     "parts": [
+      {
+       "selector": 3,
+       "width": 6
+      }
+     ]
     }
    ]
   },
@@ -800,43 +1762,103 @@
    "fields": [
     {
      "name": "pub_key_x_0",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 1,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "pub_key_x_1",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 2,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "pub_key_x_2",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 3,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "pub_key_x_3",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 4,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "pub_key_x_4",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 5,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "pub_key_x_5",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 6,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "pub_key_x_6",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 7,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "pub_key_x_7",
-     "width": 4
+     "width": 4,
+     "parts": [
+      {
+       "selector": 8,
+       "width": 4
+      }
+     ]
     },
     {
      "name": "pub_key_y_odd",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 9,
+       "width": 1
+      }
+     ]
     },
     {
      "name": "key_type",
-     "width": 1
+     "width": 1,
+     "parts": [
+      {
+       "selector": 10,
+       "width": 1
+      }
+     ]
     }
    ]
   }

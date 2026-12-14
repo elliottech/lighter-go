@@ -249,3 +249,42 @@ func TestSigningHashSelectsHashByKeyType(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, hex.EncodeToString(otherChain) != hex.EncodeToString(keccakHash))
 }
+
+// The widths of layout version 2: what the sequencer accepts fits, what does not fit is rejected.
+func TestKeccakSigningHashFieldWidths(t *testing.T) {
+	cancel := func() *L2CancelOrderTxInfo {
+		return &L2CancelOrderTxInfo{AccountIndex: 7, ApiKeyIndex: 3, MarketIndex: 1, Index: 5, Nonce: 5, ExpiredAt: 1_700_000_000_000}
+	}
+	txInfo := cancel()
+	base, err := KeccakSigningHash(txInfo, 304)
+	require.NoError(t, err)
+
+	// every order index the sequencer accepts (up to 2^60 - 1) fits its two 4-byte pieces
+	txInfo.Index = 1<<60 - 1
+	maxIndex, err := KeccakSigningHash(txInfo, 304)
+	require.NoError(t, err)
+	require.True(t, hex.EncodeToString(base) != hex.EncodeToString(maxIndex))
+	// and the high piece is signed
+	txInfo.Index = 1<<60 - 1 - 1<<32
+	highPiece, err := KeccakSigningHash(txInfo, 304)
+	require.NoError(t, err)
+	require.True(t, hex.EncodeToString(highPiece) != hex.EncodeToString(maxIndex))
+
+	txInfo = cancel()
+	txInfo.Nonce = 1<<48 - 1
+	_, err = KeccakSigningHash(txInfo, 304)
+	require.NoError(t, err)
+	txInfo.Nonce = 1 << 48
+	_, err = KeccakSigningHash(txInfo, 304)
+	require.Error(t, err)
+
+	txInfo = cancel()
+	txInfo.ExpiredAt = 1 << 48
+	_, err = KeccakSigningHash(txInfo, 304)
+	require.Error(t, err)
+
+	txInfo = cancel()
+	txInfo.Nonce = -1
+	_, err = KeccakSigningHash(txInfo, 304)
+	require.Error(t, err)
+}

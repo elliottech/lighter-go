@@ -19,9 +19,17 @@ type vectorField struct {
 }
 
 type vector struct {
-	Name       string        `json:"name"`
-	TxType     uint8         `json:"tx_type"`
-	Fields     []vectorField `json:"fields"`
+	Name    string        `json:"name"`
+	TxType  uint8         `json:"tx_type"`
+	Fields  []vectorField `json:"fields"`
+	Written []struct {
+		Name     string `json:"name"`
+		Selector uint8  `json:"selector"`
+		Width    int    `json:"width"`
+		Value    string `json:"value"`
+		Lane     int    `json:"lane"`
+		Offset   int    `json:"offset"`
+	} `json:"written"`
 	Attributes []struct {
 		Type  uint8  `json:"type"`
 		Value string `json:"value"`
@@ -52,10 +60,26 @@ func layoutsFromVectors(t *testing.T, file vectorFile) Layouts {
 	out := Layouts{Version: file.Version}
 	seen := map[uint8]int{}
 	for _, v := range file.Vectors {
+		// `written` lists the pieces of every field in order: one per header field, and for a tx
+		// field one piece per selector, low bytes first.
 		fields := make([]Field, len(v.Fields))
+		written := v.Written
 		for i, f := range v.Fields {
 			fields[i] = Field{Name: f.Name, Width: f.Width}
+			if i < headerFields {
+				require.Equal(t, f.Name, written[0].Name, v.Name)
+				require.Zero(t, written[0].Selector, v.Name)
+				written = written[1:]
+				continue
+			}
+			for width := 0; width < f.Width; written = written[1:] {
+				require.NotEmpty(t, written, v.Name)
+				require.Contains(t, written[0].Name, f.Name, v.Name)
+				fields[i].Parts = append(fields[i].Parts, Part{Selector: written[0].Selector, Width: written[0].Width})
+				width += written[0].Width
+			}
 		}
+		require.Empty(t, written, v.Name)
 		require.Greater(t, len(fields), headerFields-1, v.Name)
 		if out.Header == nil {
 			out.Header = fields[:headerFields]
@@ -106,6 +130,21 @@ func TestVectors(t *testing.T) {
 
 		lanes, err := Lanes(v.TxType, values, attributes)
 		require.NoError(t, err, v.Name)
+
+		// every piece is written where and as the contract says
+		txSlots := slots[v.TxType].slots
+		require.Len(t, txSlots, len(v.Written), v.Name)
+		for i, w := range v.Written {
+			s := txSlots[i]
+			require.Equal(t, [4]int{int(w.Selector), w.Width, w.Lane, w.Offset}, [4]int{int(s.selector), s.width, s.lane, s.offset}, "%s %s", v.Name, w.Name)
+			require.Equal(t, w.Value, strconv.FormatUint(lanes[s.lane]>>(8*s.offset)&(1<<(8*s.width)-1), 10), "%s %s", v.Name, w.Name)
+			if s.selector != 0 {
+				require.Equal(t, uint64(s.selector), lanes[s.lane]>>(8*(s.offset-1))&0xff, "%s %s", v.Name, w.Name)
+			}
+		}
+		for i, lane := range lanes {
+			require.Zero(t, lane>>(8*laneDataBytes), "%s lane %d", v.Name, i)
+		}
 		require.Len(t, v.Lanes, Words, v.Name)
 		for i, want := range v.Lanes {
 			require.Equal(t, want, strconv.FormatUint(lanes[i], 10), "%s lane %d", v.Name, i)
@@ -144,10 +183,19 @@ func TestLanesRejectsInvalidInput(t *testing.T) {
 	_, err = Lanes(v.TxType, wide, nil)
 	require.Error(t, err)
 
+	wideNonce := values()
+	wideNonce["nonce"] = 1 << 48
+	_, err = Lanes(v.TxType, wideNonce, nil)
+	require.Error(t, err)
+
+	// an 8-byte value is one field element of the circuit
 	notCanonical := values()
-	notCanonical["nonce"] = goldilocksModulus
+	notCanonical["pub_key_0"] = goldilocksModulus
 	_, err = Lanes(v.TxType, notCanonical, nil)
 	require.Error(t, err)
+	notCanonical["pub_key_0"] = goldilocksModulus - 1
+	_, err = Lanes(v.TxType, notCanonical, nil)
+	require.NoError(t, err)
 
 	for _, attributes := range [][]Attribute{
 		{{Type: 0, Value: 1}},

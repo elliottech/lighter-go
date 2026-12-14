@@ -2,6 +2,7 @@ package keccaktx
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -50,5 +51,26 @@ func (requireT) Greater(t *testing.T, a, b int, msg ...any) {
 	t.Helper()
 	if a <= b {
 		t.Fatalf("%d is not greater than %d %v", a, b, msg)
+	}
+}
+
+func (requireT) Empty(t *testing.T, object any, msg ...any) {
+	t.Helper()
+	if reflect.ValueOf(object).Len() != 0 {
+		t.Fatalf("not empty %v", msg)
+	}
+}
+
+func (requireT) Zero(t *testing.T, value any, msg ...any) {
+	t.Helper()
+	if !reflect.ValueOf(value).IsZero() {
+		t.Fatalf("%v is not zero %v", value, msg)
+	}
+}
+
+func (requireT) Contains(t *testing.T, s, substring string, msg ...any) {
+	t.Helper()
+	if !strings.Contains(s, substring) {
+		t.Fatalf("%q does not contain %q %v", s, substring, msg)
 	}
 }
