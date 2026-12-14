@@ -3,16 +3,16 @@
 // It is signed by ECDSA-Keccak api keys; Schnorr and personal-sign ECDSA keys sign the Poseidon2
 // tx hash, which stays the tx hash of every tx.
 //
-// The contract is docs/keccak-tx-hash (SPEC.md, layouts.md, vectors.json) on branch
-// keccak_gkr-layout2 of zklighter-perps-circuits-plonky (layout version 2: only the low 7 bytes of
-// a lane hold data, and every tx field is written behind a selector byte). The per-type layouts,
-// selector ids included, are data: layouts.json is generated from testdata/vectors.json (a copy of
-// the contract's vectors.json) with
+// The contract is docs/keccak-tx-hash (SPEC.md, layouts.md, layouts.json, vectors.json) on branch
+// keccak_gkr_v2 of zklighter-perps-circuits-plonky (layout version 2: only the low 7 bytes of a
+// lane hold data, and every tx field is written behind a selector byte, its global field id).
+// The layouts, selector ids included, are data: layouts.json is generated from
+// testdata/vectors.json (a copy of the contract's vectors.json) with
 //
 //	go test ./types/keccaktx -run TestLayoutsMatchVectors -update
 //
-// so a layout or selector change in the contract needs no code change here unless a field is
-// added or renamed.
+// and checked against testdata/layouts.json (a copy of the contract's layouts.json), so a layout
+// or selector change in the contract needs no code change here unless a field is added or renamed.
 package keccaktx
 
 import (
@@ -120,7 +120,6 @@ func Version() uint8 {
 func buildSlots(header, fields []Field) (txSlots, error) {
 	out := txSlots{fields: append(append([]Field(nil), header...), fields...), slots: nil}
 	seen := make(map[string]struct{}, len(out.fields))
-	selectors := map[uint8]struct{}{}
 	lane, used := 0, 0
 	place := func(name string, selector uint8, width, shift int) {
 		size := width
@@ -153,10 +152,10 @@ func buildSlots(header, fields []Field) (txSlots, error) {
 			if part.Width < 1 || part.Width > laneDataBytes-selectorBytes {
 				return out, fmt.Errorf("field %s has a part of width %d", f.Name, part.Width)
 			}
-			if _, dup := selectors[part.Selector]; dup || part.Selector == 0 {
-				return out, fmt.Errorf("field %s has selector %d, which is zero or used twice", f.Name, part.Selector)
+			// Selectors are global field ids: the order slots of grouped orders repeat them.
+			if part.Selector == 0 {
+				return out, fmt.Errorf("field %s has selector 0, which marks an empty slot", f.Name)
 			}
-			selectors[part.Selector] = struct{}{}
 			place(f.Name, part.Selector, part.Width, 8*written)
 			written += part.Width
 		}

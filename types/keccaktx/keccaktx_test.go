@@ -107,6 +107,71 @@ func TestLayoutsMatchVectors(t *testing.T) {
 	require.Equal(t, want, layouts)
 }
 
+// The layouts.json of the contract lists every written piece with its global field id and place.
+func TestLayoutsMatchContract(t *testing.T) {
+	type piece struct {
+		Name           string `json:"name"`
+		ID             uint8  `json:"id"`
+		Width          int    `json:"width"`
+		Source         string `json:"source"`
+		Shift          int    `json:"shift"`
+		Lane           int    `json:"lane"`
+		SelectorOffset int    `json:"selector_offset"`
+		Offset         int    `json:"offset"`
+	}
+	var contract struct {
+		Version    uint8 `json:"version"`
+		Words      int   `json:"words"`
+		FieldWords int   `json:"field_words"`
+		LaneBytes  int   `json:"lane_bytes"`
+		Header     []struct {
+			Name   string `json:"name"`
+			Width  int    `json:"width"`
+			Lane   int    `json:"lane"`
+			Offset int    `json:"offset"`
+		} `json:"header"`
+		FieldIDs []piece `json:"field_ids"`
+		Types    []struct {
+			Name   string  `json:"name"`
+			TxType uint8   `json:"tx_type"`
+			Fields []piece `json:"fields"`
+		} `json:"types"`
+	}
+	raw, err := os.ReadFile("testdata/layouts.json")
+	require.NoError(t, err)
+	require.NoError(t, json.Unmarshal(raw, &contract))
+
+	require.Equal(t, contract.Version, Version())
+	require.Equal(t, [3]int{Words, FieldWords, laneDataBytes}, [3]int{contract.Words, contract.FieldWords, contract.LaneBytes})
+	require.Len(t, contract.Header, headerFields)
+	require.Len(t, contract.Types, len(slots))
+
+	ids := map[uint8]piece{}
+	for i, id := range contract.FieldIDs {
+		require.Equal(t, uint8(i+1), id.ID) // 0 marks an empty slot
+		ids[id.ID] = id
+	}
+	used := map[uint8]struct{}{}
+	for _, tx := range contract.Types {
+		txSlots := slots[tx.TxType].slots
+		require.Len(t, txSlots, headerFields+len(tx.Fields), tx.Name)
+		for i, h := range contract.Header {
+			s := txSlots[i]
+			require.Equal(t, slot{name: h.Name, width: h.Width, lane: h.Lane, offset: h.Offset}, s, tx.Name)
+		}
+		for i, f := range tx.Fields {
+			s := txSlots[headerFields+i]
+			require.Equal(t, slot{name: f.Source, selector: f.ID, width: f.Width, shift: f.Shift, lane: f.Lane, offset: f.Offset}, s, "%s %s", tx.Name, f.Name)
+			require.Equal(t, f.Offset-selectorBytes, f.SelectorOffset, "%s %s", tx.Name, f.Name)
+			// an id names one piece of one field everywhere, up to the order slot prefix
+			require.Equal(t, ids[f.ID].Width, f.Width, "%s %s", tx.Name, f.Name)
+			require.Contains(t, f.Name, ids[f.ID].Name, "%s %s", tx.Name, f.Name)
+			used[f.ID] = struct{}{}
+		}
+	}
+	require.Len(t, used, len(contract.FieldIDs))
+}
+
 func TestVectors(t *testing.T) {
 	file := loadVectors(t)
 	require.Equal(t, file.Version, Version())
