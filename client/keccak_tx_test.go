@@ -11,7 +11,8 @@ import (
 	"github.com/ethereum/go-ethereum/crypto"
 )
 
-const testECDSAKey = "4c0883a69102937d6231471b5dbb6204fe5129617082792ae468d01a3f362318"
+// The secp256k1 generator point, private key 1.
+const testECDSAKey = "0000000000000000000000000000000000000000000000000000000000000001"
 
 func testOps() *types.TransactOpts {
 	account, apiKey, nonce := int64(7), uint8(3), int64(11)
