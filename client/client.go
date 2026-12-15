@@ -122,7 +122,7 @@ func (c *TxClient) Check() error {
 	pubKeyStr := hex.EncodeToString(c.GetKeyManager().PubKeyBytes())
 	// Lighter returns an ECDSA api key as the checksummed 0x address of its public key, and a Schnorr key as plain hex.
 	if ecdsaKey, ok := c.GetKeyManager().(*signer.ECDSAKeyManager); ok {
-		address := ecdsaKey.Address()
+		address := ecdsaKey.AddressWithDomain(c.ecdsaAddressDomain)
 		pubKeyStr = hex.EncodeToString(address[:])
 	}
 	matches := func(publicKey string) bool {

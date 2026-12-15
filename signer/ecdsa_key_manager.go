@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"hash"
+	"strings"
 
 	"github.com/ethereum/go-ethereum/accounts"
 	"github.com/ethereum/go-ethereum/crypto"
@@ -67,13 +68,28 @@ func (key *ECDSAKeyManager) KeyType() uint8 {
 	return KeyTypeECDSA
 }
 
-// Domain separator of an ECDSA api key address, so it differs from the Ethereum address of the key.
-const ECDSAAddressDomain = "LIGHTER_L2_ECDSA_V1"
+// Domain separators of an ECDSA api key address, so it differs from the Ethereum address of the key.
+const (
+	ECDSAAddressDomain   = "LIGHTER_L2_ECDSA_V1"
+	RHECDSAAddressDomain = "LIGHTER_RH_ECDSA_V1"
+)
+
+// ECDSAAddressDomainForURL is the domain of the Lighter API at url: RHECDSAAddressDomain on Robinhood Chain.
+func ECDSAAddressDomainForURL(url string) string {
+	if strings.Contains(url, "api.rh.") || strings.Contains(url, "api.rh-") {
+		return RHECDSAAddressDomain
+	}
+	return ECDSAAddressDomain
+}
+
+func (key *ECDSAKeyManager) Address() [20]byte {
+	return key.AddressWithDomain(ECDSAAddressDomain)
+}
 
 // The address Lighter returns for an ECDSA api key instead of its public key:
-// the last 20 bytes of keccak256(ECDSAAddressDomain || x || y).
-func (key *ECDSAKeyManager) Address() (address [20]byte) {
-	copy(address[:], crypto.Keccak256([]byte(ECDSAAddressDomain), crypto.FromECDSAPub(&key.key.PublicKey)[1:])[12:])
+// the last 20 bytes of keccak256(domain || x || y).
+func (key *ECDSAKeyManager) AddressWithDomain(domain string) (address [20]byte) {
+	copy(address[:], crypto.Keccak256([]byte(domain), crypto.FromECDSAPub(&key.key.PublicKey)[1:])[12:])
 	return address
 }
 
