@@ -6,7 +6,6 @@ import (
 	"encoding/hex"
 	"fmt"
 	"hash"
-	"strings"
 
 	"github.com/ethereum/go-ethereum/accounts"
 	"github.com/ethereum/go-ethereum/crypto"
@@ -73,14 +72,6 @@ const (
 	ECDSAAddressDomain   = "LIGHTER_L2_ECDSA_V1"
 	RHECDSAAddressDomain = "LIGHTER_RH_ECDSA_V1"
 )
-
-// ECDSAAddressDomainForURL is the domain of the Lighter API at url: RHECDSAAddressDomain on Robinhood Chain.
-func ECDSAAddressDomainForURL(url string) string {
-	if strings.Contains(url, "api.rh.") || strings.Contains(url, "api.rh-") {
-		return RHECDSAAddressDomain
-	}
-	return ECDSAAddressDomain
-}
 
 func (key *ECDSAKeyManager) Address() [20]byte {
 	return key.AddressWithDomain(ECDSAAddressDomain)

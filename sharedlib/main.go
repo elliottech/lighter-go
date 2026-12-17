@@ -291,10 +291,7 @@ func CreateClient(cUrl *C.char, cPrivateKey *C.char, cChainId C.int, cApiKeyInde
 
 	httpClient := http.NewClient(url)
 
-	c, err := client.CreateClient(httpClient, privateKey, chainId, apiKeyIndex, accountIndex)
-	if err == nil {
-		c.SetECDSAAddressDomain(signer.ECDSAAddressDomainForURL(url))
-	}
+	_, err := client.CreateClient(httpClient, privateKey, chainId, apiKeyIndex, accountIndex)
 	return wrapErr(err)
 }
 

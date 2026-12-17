@@ -231,11 +231,10 @@ func main() {
 			accountIndex := int64(args[4].Int())
 			httpClient := http.NewClient(url)
 			chainId = chainIdVal
-			c, err := client.CreateClient(httpClient, privateKey, chainIdVal, apiKeyIndex, accountIndex)
+			_, err := client.CreateClient(httpClient, privateKey, chainIdVal, apiKeyIndex, accountIndex)
 			if err != nil {
 				return wrapErr(err)
 			}
-			c.SetECDSAAddressDomain(signer.ECDSAAddressDomainForURL(url))
 			return wrapErr(nil)
 		})
 	}))

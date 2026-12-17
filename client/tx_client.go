@@ -22,8 +22,6 @@ type TxClient struct {
 	keyManager   signer.KeyManager
 	accountIndex int64
 	apiKeyIndex  uint8
-	// what Check hashes an ECDSA api key with; see SetECDSAAddressDomain
-	ecdsaAddressDomain string
 }
 
 // NewTxClient is linked to a specific (account, apiKey) pair
@@ -63,14 +61,7 @@ func NewTxClient(apiClient MinimalHTTPClient, apiKeyPrivateKey string, accountIn
 		accountIndex: accountIndex,
 		chainId:      chainId,
 		keyManager:   keyManager,
-
-		ecdsaAddressDomain: signer.ECDSAAddressDomain,
 	}, nil
-}
-
-// SetECDSAAddressDomain sets the domain Check hashes an ECDSA api key with, e.g. signer.ECDSAAddressDomainForURL(url).
-func (c *TxClient) SetECDSAAddressDomain(domain string) {
-	c.ecdsaAddressDomain = domain
 }
 
 // FullFillDefaultOps returns a usable TransactOpts object if none was provided.
