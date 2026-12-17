@@ -3,6 +3,7 @@ package client
 import (
 	"encoding/hex"
 	"fmt"
+	"slices"
 	"strings"
 	"sync"
 
@@ -119,14 +120,14 @@ func (c *TxClient) Check() error {
 		return fmt.Errorf("failed to get Api Keys. err: %v", err)
 	}
 
-	pubKeyStr := hex.EncodeToString(c.GetKeyManager().PubKeyBytes())
+	pubKeyStrs := []string{hex.EncodeToString(c.GetKeyManager().PubKeyBytes())}
 	// Lighter returns an ECDSA api key as the checksummed 0x address of its public key, and a Schnorr key as plain hex.
 	if ecdsaKey, ok := c.GetKeyManager().(*signer.ECDSAKeyManager); ok {
-		address := ecdsaKey.Address()
-		pubKeyStr = hex.EncodeToString(address[:])
+		address, rhAddress := ecdsaKey.Address(), ecdsaKey.AddressWithDomain(signer.RHECDSAAddressDomain)
+		pubKeyStrs = []string{hex.EncodeToString(address[:]), hex.EncodeToString(rhAddress[:])}
 	}
 	matches := func(publicKey string) bool {
-		return strings.EqualFold(strings.TrimPrefix(publicKey, "0x"), pubKeyStr)
+		return slices.Contains(pubKeyStrs, strings.ToLower(strings.TrimPrefix(publicKey, "0x")))
 	}
 
 	if matches(publicKey) {
@@ -141,7 +142,7 @@ func (c *TxClient) Check() error {
 		return fmt.Errorf("failed to get Api Keys. err: %v", err)
 	}
 	if !matches(publicKey) {
-		return fmt.Errorf("private key does not match the one on Lighter. ownPubKey: %s response: %+v", pubKeyStr, publicKey)
+		return fmt.Errorf("private key does not match the one on Lighter. ownPubKey: %s response: %+v", pubKeyStrs[0], publicKey)
 	}
 	return nil
 }
