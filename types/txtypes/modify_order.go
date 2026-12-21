@@ -41,6 +41,9 @@ func (txInfo *L2ModifyOrderTxInfo) Validate() error {
 	if err := txInfo.L2TxAttributes.Validate(); err != nil {
 		return err
 	}
+	if txInfo.L2TxAttributes.IsMMP() {
+		return ErrMMPInvalidOrderType
+	}
 
 	// AccountIndex
 	if txInfo.AccountIndex < MinAccountIndex {

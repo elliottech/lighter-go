@@ -65,6 +65,9 @@ const (
 
 	TxTypeL2ChangeECDSAPubKey = 54
 
+	TxTypeL2SetMMP   = 62
+	TxTypeL2ResetMMP = 63
+
 	TxTypeL1BurnShares    = 30
 	TxTypeL1RegisterAsset = 31
 	TxTypeL1UpdateAsset   = 32
@@ -223,6 +226,15 @@ const (
 	MinStakingSharesToMintOrBurn int64 = 1
 	MaxStakingSharesToMintOrBurn int64 = (1 << 60) - 1
 	MaxStakingPoolShares         int64 = (1 << 60) - 1
+
+	MinSystemAssetIndex uint16 = 1
+	MaxSystemAssetIndex uint16 = 511
+
+	// Market maker protection (MMP). WindowMs 0 disables MMP for the system asset, a limit of 0 is off.
+	MMPMinWindowMs     uint32 = 100
+	MMPMaxWindowMs     uint32 = 60_000
+	MMPMaxFrozenTimeMs uint32 = 86_400_000
+	MMPMaxLimit        int64  = (1 << 48) - 1
 
 	NbAttributesPerTx = 4
 

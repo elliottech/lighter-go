@@ -255,6 +255,30 @@ func (c *TxClient) GetUpdateMarginTransaction(tx *types.UpdateMarginTxReq, ops *
 	return txInfo, nil
 }
 
+func (c *TxClient) GetSetMMPTransaction(tx *types.SetMMPTxReq, ops *types.TransactOpts) (*txtypes.L2SetMMPTxInfo, error) {
+	ops, err := c.FullFillDefaultOps(ops)
+	if err != nil {
+		return nil, err
+	}
+	txInfo, err := types.ConstructSetMMPTx(c.keyManager, c.chainId, tx, ops)
+	if err != nil {
+		return nil, err
+	}
+	return txInfo, nil
+}
+
+func (c *TxClient) GetResetMMPTransaction(tx *types.ResetMMPTxReq, ops *types.TransactOpts) (*txtypes.L2ResetMMPTxInfo, error) {
+	ops, err := c.FullFillDefaultOps(ops)
+	if err != nil {
+		return nil, err
+	}
+	txInfo, err := types.ConstructResetMMPTx(c.keyManager, c.chainId, tx, ops)
+	if err != nil {
+		return nil, err
+	}
+	return txInfo, nil
+}
+
 func (c *TxClient) GetBinaryOptionsOperatorCreateMarketTransaction(tx *types.BinaryOptionsOperatorCreateMarketTxReq, ops *types.TransactOpts) (*txtypes.BinaryOptionsOperatorCreateMarketTxInfo, error) {
 	ops, err := c.FullFillDefaultOps(ops)
 	if err != nil {
