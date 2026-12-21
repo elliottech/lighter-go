@@ -102,14 +102,4 @@ SignedTxResponse SignBinaryOptionsOperatorSettleMarket(BinaryOptionsOperatorSett
 
 ## WASM
 
-`wasm/main.go` exposes the same three functions. The first argument is a plain JS object with the same field names as the C structs above (`MarketSlot`, `StartTimestampMs`, `EndTimestampMs`, `Symbol`, ...), followed by `skipNonce, nonce, apiKeyIndex, accountIndex`:
-
-```js
-SignBinaryOptionsOperatorCreateMarket(req, skipNonce, nonce, apiKeyIndex, accountIndex)
-SignBinaryOptionsOperatorUpdateMarket(req, skipNonce, nonce, apiKeyIndex, accountIndex)
-SignBinaryOptionsOperatorSettleMarket(req, skipNonce, nonce, apiKeyIndex, accountIndex)
-```
-
-Each returns `{ txType, txInfo, txHash }` or `{ error }`.
-
 `web-wasm/` exposes the same as `_signBinaryOptionsOperatorCreateMarket/UpdateMarket/SettleMarket(accountIndex, req, nonce)`, returning a promise like the other `_sign*` functions.

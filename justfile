@@ -52,13 +52,6 @@ build-darwin-amd64-local:
     go mod vendor
     GOTOOLCHAIN=go1.26.10 go build -buildmode=c-shared -trimpath -o ./build/lighter-signer-darwin-amd64.dylib ./sharedlib/main.go
 
-### WASM builds
-
-# Same pinned toolchain and clean env as web-wasm/build.py, so builds are byte-reproducible.
-build-wasm:
-    GOTOOLCHAIN=go1.26.8 GOFLAGS= GOWASM= GOEXPERIMENT= CGO_ENABLED=0 GOOS=js GOARCH=wasm go build -mod=readonly -trimpath -buildvcs=false -o ./build/lighter-signer.wasm ./wasm/
-    sha256sum ./build/lighter-signer.wasm
-
 ### Web WASM build
 
 # Release asset must be byte-identical to the committed web-wasm/main.wasm.
