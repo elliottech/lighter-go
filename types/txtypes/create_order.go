@@ -115,6 +115,10 @@ func (txInfo *L2CreateOrderTxInfo) Validate() error {
 		return ErrOrderExpiryInvalid
 	}
 
+	if txInfo.L2TxAttributes.IsMMP() && (txInfo.Type != LimitOrder || txInfo.TimeInForce != PostOnly) {
+		return ErrMMPInvalidOrderType
+	}
+
 	switch txInfo.Type {
 	case MarketOrder:
 		if txInfo.TimeInForce != ImmediateOrCancel {
