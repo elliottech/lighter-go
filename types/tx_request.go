@@ -33,6 +33,7 @@ type L2TxAttributes struct {
 	SelfTradeEqualityMode          *uint8
 	OrderVersion                   *int64
 	RevokePubKeyWithoutL1Signature *uint8
+	IsMMP                          *uint8
 }
 
 func (attr *L2TxAttributes) IsEmpty() bool {
@@ -45,7 +46,8 @@ func (attr *L2TxAttributes) IsEmpty() bool {
 			attr.SelfTradeBehaviorMode == nil &&
 			attr.SelfTradeEqualityMode == nil &&
 			attr.OrderVersion == nil &&
-			attr.RevokePubKeyWithoutL1Signature == nil)
+			attr.RevokePubKeyWithoutL1Signature == nil &&
+			attr.IsMMP == nil)
 }
 
 type PublicKey = gFp5.Element
@@ -176,6 +178,24 @@ type UpdateMarginTxReq struct {
 	Direction   uint8
 }
 
+// SetMMPTxReq sets the market maker protection config of one system asset.
+// Quantity and delta limits are integers scaled by 10^MMPDeltaDecimals of the system asset.
+// Vega limits are scaled by 10^MMPVegaDecimals.
+type SetMMPTxReq struct {
+	SystemAssetIndex uint16
+	WindowMs         uint32
+	FrozenTimeMs     uint32
+	QtyLimit         int64
+	NetDeltaLimit    int64
+	AbsDeltaLimit    int64
+	NetVegaLimit     int64
+	AbsVegaLimit     int64
+}
+
+type ResetMMPTxReq struct {
+	SystemAssetIndex uint16
+}
+
 // BinaryOptionsOperatorCreateMarketTxReq creates a binary options market with USDC as base and quote asset.
 // SizeExtensionMultiplier and QuoteExtensionMultiplier are derived from SizeDecimals, PriceDecimals and SettlementCap.
 type BinaryOptionsOperatorCreateMarketTxReq struct {
@@ -291,6 +311,9 @@ func ConstructL2TxAttributes(attr *L2TxAttributes) txtypes.L2TxAttributes {
 	}
 	if attr.RevokePubKeyWithoutL1Signature != nil {
 		l2TxAttributes[txtypes.AttributeTypeRevokePubKeyWithoutL1Signature] = int64(*attr.RevokePubKeyWithoutL1Signature)
+	}
+	if attr.IsMMP != nil {
+		l2TxAttributes[txtypes.AttributeTypeIsMMP] = int64(*attr.IsMMP)
 	}
 	return l2TxAttributes
 }
@@ -796,6 +819,50 @@ func ConstructUpdateMarginTx(key signer.Signer, lighterChainId uint32, tx *Updat
 	return convertedTx, nil
 }
 
+func ConstructSetMMPTx(key signer.Signer, lighterChainId uint32, tx *SetMMPTxReq, ops *TransactOpts) (*txtypes.L2SetMMPTxInfo, error) {
+	convertedTx := ConvertSetMMPTx(tx, ops)
+	err := convertedTx.Validate()
+	if err != nil {
+		return nil, err
+	}
+
+	msgHash, err := convertedTx.Hash(lighterChainId)
+	if err != nil {
+		return nil, err
+	}
+
+	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	if err != nil {
+		return nil, err
+	}
+
+	convertedTx.SignedHash = ethCommon.Bytes2Hex(msgHash)
+	convertedTx.Sig = signature
+	return convertedTx, nil
+}
+
+func ConstructResetMMPTx(key signer.Signer, lighterChainId uint32, tx *ResetMMPTxReq, ops *TransactOpts) (*txtypes.L2ResetMMPTxInfo, error) {
+	convertedTx := ConvertResetMMPTx(tx, ops)
+	err := convertedTx.Validate()
+	if err != nil {
+		return nil, err
+	}
+
+	msgHash, err := convertedTx.Hash(lighterChainId)
+	if err != nil {
+		return nil, err
+	}
+
+	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	if err != nil {
+		return nil, err
+	}
+
+	convertedTx.SignedHash = ethCommon.Bytes2Hex(msgHash)
+	convertedTx.Sig = signature
+	return convertedTx, nil
+}
+
 func ConstructUpdateAccountConfigTx(key signer.Signer, lighterChainId uint32, tx *UpdateAccountConfigTxReq, ops *TransactOpts) (*txtypes.L2UpdateAccountConfigTxInfo, error) {
 	convertedTx := ConvertUpdateAccountConfigTx(tx, ops)
 	err := convertedTx.Validate()
@@ -1202,6 +1269,35 @@ func ConvertUpdateMarginTx(tx *UpdateMarginTxReq, ops *TransactOpts) *txtypes.L2
 		ExpiredAt:      ops.ExpiredAt,
 		Nonce:          *ops.Nonce,
 		L2TxAttributes: ConstructL2TxAttributes(ops.TxAttributes),
+	}
+}
+
+func ConvertSetMMPTx(tx *SetMMPTxReq, ops *TransactOpts) *txtypes.L2SetMMPTxInfo {
+	return &txtypes.L2SetMMPTxInfo{
+		AccountIndex:     *ops.FromAccountIndex,
+		ApiKeyIndex:      *ops.ApiKeyIndex,
+		SystemAssetIndex: tx.SystemAssetIndex,
+		WindowMs:         tx.WindowMs,
+		FrozenTimeMs:     tx.FrozenTimeMs,
+		QtyLimit:         tx.QtyLimit,
+		NetDeltaLimit:    tx.NetDeltaLimit,
+		AbsDeltaLimit:    tx.AbsDeltaLimit,
+		NetVegaLimit:     tx.NetVegaLimit,
+		AbsVegaLimit:     tx.AbsVegaLimit,
+		ExpiredAt:        ops.ExpiredAt,
+		Nonce:            *ops.Nonce,
+		L2TxAttributes:   ConstructL2TxAttributes(ops.TxAttributes),
+	}
+}
+
+func ConvertResetMMPTx(tx *ResetMMPTxReq, ops *TransactOpts) *txtypes.L2ResetMMPTxInfo {
+	return &txtypes.L2ResetMMPTxInfo{
+		AccountIndex:     *ops.FromAccountIndex,
+		ApiKeyIndex:      *ops.ApiKeyIndex,
+		SystemAssetIndex: tx.SystemAssetIndex,
+		ExpiredAt:        ops.ExpiredAt,
+		Nonce:            *ops.Nonce,
+		L2TxAttributes:   ConstructL2TxAttributes(ops.TxAttributes),
 	}
 }
 
