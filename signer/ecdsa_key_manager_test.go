@@ -15,4 +15,8 @@ func TestECDSAKeyManagerAddress(t *testing.T) {
 	if got := hex.EncodeToString(address[:]); got != "c7cddbf948d1f78144306ac73f197482fe035c2a" {
 		t.Fatalf("unexpected address %s", got)
 	}
+	rhAddress := key.AddressWithDomain(RHECDSAAddressDomain)
+	if got := hex.EncodeToString(rhAddress[:]); got != "c928584a7e3c2efba96cc128d0e86e28f6e35ca2" {
+		t.Fatalf("unexpected Robinhood Chain address %s", got)
+	}
 }
