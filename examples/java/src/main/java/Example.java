@@ -95,6 +95,7 @@ public class Example {
                 /* integratorMakerFee */      0,
                 /* selfTradeBehaviorMode */   (byte) 0,
                 /* selfTradeEqualityMode */   (byte) 0,
+                /* isMMP */                   (byte) 0,
                 /* skipNonce */ (byte) 0,
                 nonce,
                 apiKeyIndex,

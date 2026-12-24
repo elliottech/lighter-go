@@ -28,6 +28,7 @@ type TransactOpts struct {
 	IntegratorAccountIndex *int64
 	IntegratorTakerFee     *uint32
 	IntegratorMakerFee     *uint32
+	IsMMP                  bool
 }
 
 func (ops *TransactOpts) L2TxAttributes() txtypes.L2TxAttributes {
@@ -46,6 +47,9 @@ func (ops *TransactOpts) L2TxAttributes() txtypes.L2TxAttributes {
 	}
 	if ops.IntegratorMakerFee != nil {
 		attributes[txtypes.AttributeTypeIntegratorMakerFee] = int64(*ops.IntegratorMakerFee)
+	}
+	if ops.IsMMP {
+		attributes[txtypes.AttributeTypeIsMMP] = 1
 	}
 	if len(attributes) == 0 {
 		return nil
@@ -1142,6 +1146,86 @@ func ConstructBinaryOptionsOperatorSettleMarketTx(key signer.KeyManager, lighter
 		return nil, err
 	}
 
+	convertedTx.SignedHash = ethCommon.Bytes2Hex(msgHash)
+	convertedTx.Sig = signature
+	return convertedTx, nil
+}
+
+type SetMMPTxReq struct {
+	SystemAssetIndex uint16
+	WindowMs         uint32
+	FrozenTimeMs     uint32
+	QtyLimit         int64
+	NetDeltaLimit    int64
+	AbsDeltaLimit    int64
+	NetVegaLimit     int64
+	AbsVegaLimit     int64
+}
+
+type ResetMMPTxReq struct {
+	SystemAssetIndex uint16
+}
+
+func ConvertSetMMPTx(tx *SetMMPTxReq, ops *TransactOpts) *txtypes.L2SetMMPTxInfo {
+	return &txtypes.L2SetMMPTxInfo{
+		AccountIndex:     *ops.FromAccountIndex,
+		ApiKeyIndex:      *ops.ApiKeyIndex,
+		SystemAssetIndex: tx.SystemAssetIndex,
+		WindowMs:         tx.WindowMs,
+		FrozenTimeMs:     tx.FrozenTimeMs,
+		QtyLimit:         tx.QtyLimit,
+		NetDeltaLimit:    tx.NetDeltaLimit,
+		AbsDeltaLimit:    tx.AbsDeltaLimit,
+		NetVegaLimit:     tx.NetVegaLimit,
+		AbsVegaLimit:     tx.AbsVegaLimit,
+		ExpiredAt:        ops.ExpiredAt,
+		Nonce:            *ops.Nonce,
+		L2TxAttributes:   ops.L2TxAttributes(),
+	}
+}
+
+func ConstructSetMMPTx(key signer.KeyManager, lighterChainId uint32, tx *SetMMPTxReq, ops *TransactOpts) (*txtypes.L2SetMMPTxInfo, error) {
+	convertedTx := ConvertSetMMPTx(tx, ops)
+	if err := convertedTx.Validate(); err != nil {
+		return nil, err
+	}
+	msgHash, err := convertedTx.Hash(lighterChainId)
+	if err != nil {
+		return nil, err
+	}
+	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	if err != nil {
+		return nil, err
+	}
+	convertedTx.SignedHash = ethCommon.Bytes2Hex(msgHash)
+	convertedTx.Sig = signature
+	return convertedTx, nil
+}
+
+func ConvertResetMMPTx(tx *ResetMMPTxReq, ops *TransactOpts) *txtypes.L2ResetMMPTxInfo {
+	return &txtypes.L2ResetMMPTxInfo{
+		AccountIndex:     *ops.FromAccountIndex,
+		ApiKeyIndex:      *ops.ApiKeyIndex,
+		SystemAssetIndex: tx.SystemAssetIndex,
+		ExpiredAt:        ops.ExpiredAt,
+		Nonce:            *ops.Nonce,
+		L2TxAttributes:   ops.L2TxAttributes(),
+	}
+}
+
+func ConstructResetMMPTx(key signer.KeyManager, lighterChainId uint32, tx *ResetMMPTxReq, ops *TransactOpts) (*txtypes.L2ResetMMPTxInfo, error) {
+	convertedTx := ConvertResetMMPTx(tx, ops)
+	if err := convertedTx.Validate(); err != nil {
+		return nil, err
+	}
+	msgHash, err := convertedTx.Hash(lighterChainId)
+	if err != nil {
+		return nil, err
+	}
+	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	if err != nil {
+		return nil, err
+	}
 	convertedTx.SignedHash = ethCommon.Bytes2Hex(msgHash)
 	convertedTx.Sig = signature
 	return convertedTx, nil
