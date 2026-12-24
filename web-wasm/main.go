@@ -63,6 +63,8 @@ func main() {
 	register("_signBinaryOptionsOperatorCreateMarket", SignBinaryOptionsOperatorCreateMarket)
 	register("_signBinaryOptionsOperatorUpdateMarket", SignBinaryOptionsOperatorUpdateMarket)
 	register("_signBinaryOptionsOperatorSettleMarket", SignBinaryOptionsOperatorSettleMarket)
+	register("_signSetMMP", SignSetMMP)
+	register("_signResetMMP", SignResetMMP)
 	js.Global().Set("_signerVersion", 2)
 	register("_resetClients", ResetClients)
 	register("_selectClient", SelectClient)
@@ -539,6 +541,10 @@ func SignCreateOrder(this js.Value, args []js.Value) any {
 	orderExpiry := int64(checkedInt(args[10]))
 	nonce := int64(checkedInt(args[11]))
 	integratorAccountIndex, integratorTakerFee, integratorMakerFee := integratorAttributes(args, 12)
+	var isMMP bool
+	if len(args) > 15 && !args[15].IsNull() && !args[15].IsUndefined() {
+		isMMP = checkedBool(args[15])
+	}
 
 	if orderExpiry == -1 {
 		orderExpiry = time.Now().Add(time.Hour * 24 * 28).UnixMilli() // 28 days
@@ -563,6 +569,7 @@ func SignCreateOrder(this js.Value, args []js.Value) any {
 		ops.IntegratorAccountIndex = integratorAccountIndex
 		ops.IntegratorTakerFee = integratorTakerFee
 		ops.IntegratorMakerFee = integratorMakerFee
+		ops.IsMMP = isMMP
 		tx, err := clients[accountIndex].GetCreateOrderTransaction(txInfo, ops)
 		if err != nil {
 			resolve.Invoke(errToJson(err))
@@ -1346,6 +1353,83 @@ func strategyServerCommand(payload string) string {
 		panic(argumentError("payload must not contain NUL"))
 	}
 	return strategyServerCommandPrefix + payload
+}
+
+func SignSetMMP(this js.Value, args []js.Value) any {
+	accountIndex := int64(checkedInt(args[0]))
+	if clients[accountIndex] == nil {
+		return errPromise(fmt.Errorf("client is not created for the account index %d", accountIndex))
+	}
+
+	systemAssetIndex := checkedUint16(checkedInt(args[1]))
+	windowMs := checkedUint32(checkedInt(args[2]))
+	frozenTimeMs := checkedUint32(checkedInt(args[3]))
+	qtyLimit, err := strconv.ParseInt(checkedString(args[4]), 10, 64)
+	if err != nil {
+		return errPromise(fmt.Errorf("qtyLimit is not an integer"))
+	}
+	netDeltaLimit, err := strconv.ParseInt(checkedString(args[5]), 10, 64)
+	if err != nil {
+		return errPromise(fmt.Errorf("netDeltaLimit is not an integer"))
+	}
+	absDeltaLimit, err := strconv.ParseInt(checkedString(args[6]), 10, 64)
+	if err != nil {
+		return errPromise(fmt.Errorf("absDeltaLimit is not an integer"))
+	}
+	netVegaLimit, err := strconv.ParseInt(checkedString(args[7]), 10, 64)
+	if err != nil {
+		return errPromise(fmt.Errorf("netVegaLimit is not an integer"))
+	}
+	absVegaLimit, err := strconv.ParseInt(checkedString(args[8]), 10, 64)
+	if err != nil {
+		return errPromise(fmt.Errorf("absVegaLimit is not an integer"))
+	}
+	nonce := int64(checkedInt(args[9]))
+
+	return promiseResult(func(resolve js.Value) {
+		txInfo := &SetMMPTxReq{
+			SystemAssetIndex: systemAssetIndex,
+			WindowMs:         windowMs,
+			FrozenTimeMs:     frozenTimeMs,
+			QtyLimit:         qtyLimit,
+			NetDeltaLimit:    netDeltaLimit,
+			AbsDeltaLimit:    absDeltaLimit,
+			NetVegaLimit:     netVegaLimit,
+			AbsVegaLimit:     absVegaLimit,
+		}
+		ops := new(TransactOpts)
+		ops.Nonce = &nonce
+		tx, err := clients[accountIndex].GetSetMMPTransaction(txInfo, ops)
+		if err != nil {
+			resolve.Invoke(errToJson(err))
+			return
+		}
+		resolve.Invoke(getTxResponse(tx, clients[accountIndex].ChainId()))
+	})
+}
+
+func SignResetMMP(this js.Value, args []js.Value) any {
+	accountIndex := int64(checkedInt(args[0]))
+	if clients[accountIndex] == nil {
+		return errPromise(fmt.Errorf("client is not created for the account index %d", accountIndex))
+	}
+
+	systemAssetIndex := checkedUint16(checkedInt(args[1]))
+	nonce := int64(checkedInt(args[2]))
+
+	return promiseResult(func(resolve js.Value) {
+		txInfo := &ResetMMPTxReq{
+			SystemAssetIndex: systemAssetIndex,
+		}
+		ops := new(TransactOpts)
+		ops.Nonce = &nonce
+		tx, err := clients[accountIndex].GetResetMMPTransaction(txInfo, ops)
+		if err != nil {
+			resolve.Invoke(errToJson(err))
+			return
+		}
+		resolve.Invoke(getTxResponse(tx, clients[accountIndex].ChainId()))
+	})
 }
 
 func SignStrategyServerCommand(this js.Value, args []js.Value) any {
