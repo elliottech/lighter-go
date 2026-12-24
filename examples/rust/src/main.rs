@@ -86,6 +86,7 @@ fn run_example(lib: &LighterLib, api_key_index: i32) {
             0,               // integrator_maker_fee
             0,               // self_trade_behavior_mode
             0,               // self_trade_equality_mode
+            0,               // is_mmp
             0,               // skip_nonce
             nonce,
             api_key_index,

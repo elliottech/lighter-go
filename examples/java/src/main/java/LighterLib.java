@@ -139,7 +139,7 @@ public class LighterLib {
                 int price, int isAsk, int orderType, int timeInForce,
                 int reduceOnly, int triggerPrice, long orderExpiry,
                 long integratorAccountIndex, int integratorTakerFee, int integratorMakerFee,
-                byte selfTradeBehaviorMode, byte selfTradeEqualityMode,
+                byte selfTradeBehaviorMode, byte selfTradeEqualityMode, byte isMMP,
                 byte skipNonce, long nonce, int apiKeyIndex, long accountIndex);
 
         SignedTxResponse.ByValue SignCreateGroupedOrders(

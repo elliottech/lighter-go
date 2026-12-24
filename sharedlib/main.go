@@ -88,6 +88,17 @@ typedef struct {
     uint32_t SettlementPrice;
     uint8_t IsRefund;
 } BinaryOptionsOperatorSettleMarketTxReq;
+
+typedef struct {
+    uint16_t SystemAssetIndex;
+    uint32_t WindowMs;
+    uint32_t FrozenTimeMs;
+    int64_t QtyLimit;
+    int64_t NetDeltaLimit;
+    int64_t AbsDeltaLimit;
+    int64_t NetVegaLimit;
+    int64_t AbsVegaLimit;
+} SetMMPTxReq;
 */
 import "C"
 
@@ -164,7 +175,7 @@ func CreateTxAttributesFromIsSkipNonce(skipNonce uint8) *types.L2TxAttributes {
 	return &attr
 }
 
-func CreateIntegratorTxAttributes(integratorAccountIndex int64, integratorTakerFee uint32, integratorMakerFee uint32, skipNonce uint8, selfTradeBehaviorMode uint8, selfTradeEqualityMode uint8, orderVersion int64) *types.L2TxAttributes {
+func CreateIntegratorTxAttributes(integratorAccountIndex int64, integratorTakerFee uint32, integratorMakerFee uint32, skipNonce uint8, selfTradeBehaviorMode uint8, selfTradeEqualityMode uint8, orderVersion int64, isMMP uint8) *types.L2TxAttributes {
 	attr := types.L2TxAttributes{}
 	if integratorAccountIndex != txtypes.NilIntegratorIndex {
 		attr.IntegratorAccountIndex = &integratorAccountIndex
@@ -186,6 +197,9 @@ func CreateIntegratorTxAttributes(integratorAccountIndex int64, integratorTakerF
 	}
 	if orderVersion != txtypes.NilOrderVersion {
 		attr.OrderVersion = &orderVersion
+	}
+	if isMMP == 1 {
+		attr.IsMMP = &isMMP
 	}
 	return &attr
 }
@@ -210,7 +224,7 @@ func getTransactOpts(cSkipNonce C.uint8_t, cNonce C.longlong) *types.TransactOpt
 	}
 }
 
-func getIntegratorTransactOptsAll(cIntegratorAccountIndex C.longlong, cIntegratorTakerFee C.int, cIntegratorMakerFee C.int, cSkipNonce C.uint8_t, cNonce C.longlong, cSelfTradeBehaviorMode C.uint8_t, cSelfTradeEqualityMode C.uint8_t, cOrderVersion C.longlong) *types.TransactOpts {
+func getIntegratorTransactOptsAll(cIntegratorAccountIndex C.longlong, cIntegratorTakerFee C.int, cIntegratorMakerFee C.int, cSkipNonce C.uint8_t, cNonce C.longlong, cSelfTradeBehaviorMode C.uint8_t, cSelfTradeEqualityMode C.uint8_t, cOrderVersion C.longlong, cIsMMP C.uint8_t) *types.TransactOpts {
 	nonce := int64(cNonce)
 	integratorAccountIndex := int64(cIntegratorAccountIndex)
 	integratorTakerFee := uint32(cIntegratorTakerFee)
@@ -219,7 +233,8 @@ func getIntegratorTransactOptsAll(cIntegratorAccountIndex C.longlong, cIntegrato
 	selfTradeBehaviorMode := uint8(cSelfTradeBehaviorMode)
 	selfTradeEqualityMode := uint8(cSelfTradeEqualityMode)
 	orderVersion := int64(cOrderVersion)
-	txAttributes := CreateIntegratorTxAttributes(integratorAccountIndex, integratorTakerFee, integratorMakerFee, skipNonce, selfTradeBehaviorMode, selfTradeEqualityMode, orderVersion)
+	isMMP := uint8(cIsMMP)
+	txAttributes := CreateIntegratorTxAttributes(integratorAccountIndex, integratorTakerFee, integratorMakerFee, skipNonce, selfTradeBehaviorMode, selfTradeEqualityMode, orderVersion, isMMP)
 	return &types.TransactOpts{
 		Nonce:        &nonce,
 		TxAttributes: txAttributes,
@@ -368,7 +383,7 @@ func SignChangeECDSAPubKey(cPubKey *C.char, cSkipNonce C.uint8_t, cNonce C.longl
 }
 
 //export SignCreateOrder
-func SignCreateOrder(cMarketIndex C.longlong, cClientOrderIndex C.longlong, cBaseAmount C.longlong, cPrice C.int, cIsAsk C.int, cOrderType C.int, cTimeInForce C.int, cReduceOnly C.int, cTriggerPrice C.int, cOrderExpiry C.longlong, cIntegratorAccountIndex C.longlong, cIntegratorTakerFee C.int, cIntegratorMakerFee C.int, cSelfTradeBehaviorMode C.uint8_t, cSelfTradeEqualityMode C.uint8_t, cSkipNonce C.uint8_t, cNonce C.longlong, cApiKeyIndex C.int, cAccountIndex C.longlong) (ret C.SignedTxResponse) {
+func SignCreateOrder(cMarketIndex C.longlong, cClientOrderIndex C.longlong, cBaseAmount C.longlong, cPrice C.int, cIsAsk C.int, cOrderType C.int, cTimeInForce C.int, cReduceOnly C.int, cTriggerPrice C.int, cOrderExpiry C.longlong, cIntegratorAccountIndex C.longlong, cIntegratorTakerFee C.int, cIntegratorMakerFee C.int, cSelfTradeBehaviorMode C.uint8_t, cSelfTradeEqualityMode C.uint8_t, cIsMMP C.uint8_t, cSkipNonce C.uint8_t, cNonce C.longlong, cApiKeyIndex C.int, cAccountIndex C.longlong) (ret C.SignedTxResponse) {
 	defer func() {
 		if r := recover(); r != nil {
 			ret = signedTxResponsePanic(r)
@@ -407,7 +422,7 @@ func SignCreateOrder(cMarketIndex C.longlong, cClientOrderIndex C.longlong, cBas
 		TriggerPrice:     triggerPrice,
 		OrderExpiry:      orderExpiry,
 	}
-	ops := getIntegratorTransactOptsAll(cIntegratorAccountIndex, cIntegratorTakerFee, cIntegratorMakerFee, cSkipNonce, cNonce, cSelfTradeBehaviorMode, cSelfTradeEqualityMode, C.longlong(txtypes.NilOrderVersion))
+	ops := getIntegratorTransactOptsAll(cIntegratorAccountIndex, cIntegratorTakerFee, cIntegratorMakerFee, cSkipNonce, cNonce, cSelfTradeBehaviorMode, cSelfTradeEqualityMode, C.longlong(txtypes.NilOrderVersion), cIsMMP)
 
 	txInfo, err := c.GetCreateOrderTransaction(tx, ops)
 	return convertTxInfoToResponse(txInfo, err)
@@ -455,7 +470,7 @@ func SignCreateGroupedOrders(cGroupingType C.uint8_t, cOrders *C.CreateOrderTxRe
 		GroupingType: uint8(cGroupingType),
 		Orders:       orders,
 	}
-	ops := getIntegratorTransactOptsAll(cIntegratorAccountIndex, cIntegratorTakerFee, cIntegratorMakerFee, cSkipNonce, cNonce, cSelfTradeBehaviorMode, cSelfTradeEqualityMode, C.longlong(txtypes.NilOrderVersion))
+	ops := getIntegratorTransactOptsAll(cIntegratorAccountIndex, cIntegratorTakerFee, cIntegratorMakerFee, cSkipNonce, cNonce, cSelfTradeBehaviorMode, cSelfTradeEqualityMode, C.longlong(txtypes.NilOrderVersion), 0)
 
 	txInfo, err := c.GetCreateGroupedOrdersTransaction(tx, ops)
 	return convertTxInfoToResponse(txInfo, err)
@@ -585,7 +600,7 @@ func SignModifyOrder(cMarketIndex C.longlong, cIndex C.longlong, cBaseAmount C.l
 		Price:        price,
 		TriggerPrice: triggerPrice,
 	}
-	ops := getIntegratorTransactOptsAll(cIntegratorAccountIndex, cIntegratorTakerFee, cIntegratorMakerFee, cSkipNonce, cNonce, cSelfTradeBehaviorMode, cSelfTradeEqualityMode, cOrderVersion)
+	ops := getIntegratorTransactOptsAll(cIntegratorAccountIndex, cIntegratorTakerFee, cIntegratorMakerFee, cSkipNonce, cNonce, cSelfTradeBehaviorMode, cSelfTradeEqualityMode, cOrderVersion, 0)
 	orderVersion := int64(cOrderVersion)
 	if orderVersion != txtypes.NilOrderVersion {
 		ops.TxAttributes.OrderVersion = &orderVersion
@@ -1071,6 +1086,57 @@ func SignBinaryOptionsOperatorSettleMarket(cReq *C.BinaryOptionsOperatorSettleMa
 	ops := getTransactOpts(cSkipNonce, cNonce)
 
 	txInfo, err := c.GetBinaryOptionsOperatorSettleMarketTransaction(tx, ops)
+	return convertTxInfoToResponse(txInfo, err)
+}
+
+//export SignSetMMP
+func SignSetMMP(cReq *C.SetMMPTxReq, cSkipNonce C.uint8_t, cNonce C.longlong, cApiKeyIndex C.int, cAccountIndex C.longlong) (ret C.SignedTxResponse) {
+	defer func() {
+		if r := recover(); r != nil {
+			ret = signedTxResponsePanic(r)
+		}
+	}()
+
+	c, err := getClient(cApiKeyIndex, cAccountIndex)
+	if err != nil {
+		return signedTxResponseErr(err)
+	}
+
+	tx := &types.SetMMPTxReq{
+		SystemAssetIndex: uint16(cReq.SystemAssetIndex),
+		WindowMs:         uint32(cReq.WindowMs),
+		FrozenTimeMs:     uint32(cReq.FrozenTimeMs),
+		QtyLimit:         int64(cReq.QtyLimit),
+		NetDeltaLimit:    int64(cReq.NetDeltaLimit),
+		AbsDeltaLimit:    int64(cReq.AbsDeltaLimit),
+		NetVegaLimit:     int64(cReq.NetVegaLimit),
+		AbsVegaLimit:     int64(cReq.AbsVegaLimit),
+	}
+	ops := getTransactOpts(cSkipNonce, cNonce)
+
+	txInfo, err := c.GetSetMMPTransaction(tx, ops)
+	return convertTxInfoToResponse(txInfo, err)
+}
+
+//export SignResetMMP
+func SignResetMMP(cSystemAssetIndex C.uint16_t, cSkipNonce C.uint8_t, cNonce C.longlong, cApiKeyIndex C.int, cAccountIndex C.longlong) (ret C.SignedTxResponse) {
+	defer func() {
+		if r := recover(); r != nil {
+			ret = signedTxResponsePanic(r)
+		}
+	}()
+
+	c, err := getClient(cApiKeyIndex, cAccountIndex)
+	if err != nil {
+		return signedTxResponseErr(err)
+	}
+
+	tx := &types.ResetMMPTxReq{
+		SystemAssetIndex: uint16(cSystemAssetIndex),
+	}
+	ops := getTransactOpts(cSkipNonce, cNonce)
+
+	txInfo, err := c.GetResetMMPTransaction(tx, ops)
 	return convertTxInfoToResponse(txInfo, err)
 }
 

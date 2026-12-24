@@ -87,6 +87,7 @@ void run_example(int apiKeyIndex) {
             /* cIntegratorMakerFee */ 0,
             /* cSelfTradeBehaviorMode */ 0,
             /* cSelfTradeEqualityMode */ 0,
+            /* cIsMMP */ 0,
             /* cSkipNonce */ 0,
             nonce, apiKeyIndex, accountIndex);
         nonce += 1;
