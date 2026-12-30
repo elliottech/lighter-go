@@ -3,13 +3,17 @@
 package main
 
 import (
+	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"strconv"
+	"strings"
 	"syscall/js"
 
 	"github.com/elliottech/lighter-go/types"
 	"github.com/elliottech/lighter-go/types/txtypes"
+	"github.com/ethereum/go-ethereum/common/hexutil"
 )
 
 func (c *LightClient) rfqTransactOpts(ops *TransactOpts) (*types.TransactOpts, error) {
@@ -97,6 +101,54 @@ func isMissing(v js.Value) bool {
 	return v.IsNull() || v.IsUndefined()
 }
 
+// optionalExpiredAt reads an RFQ or quote expiry: 0, null or undefined is the default, anything else unix
+// milliseconds.
+func optionalExpiredAt(v js.Value) int64 {
+	if isMissing(v) || (v.Type() == js.TypeNumber && v.Float() == 0) {
+		return 0
+	}
+	checkedWholeInt(v)
+	return checkedExpiredAt(v)
+}
+
+func SetRFQL1SignBody(txInfo *txtypes.L2SetRFQTxInfo, lighterChainId uint32) (string, error) {
+	if txInfo.RecipientAccountIndex == txtypes.NilAccountIndex {
+		return "", nil
+	}
+	return txInfo.GetL1SignatureBody(lighterChainId)
+}
+
+func attachSetRFQL1Sig(accountIndex int64, txInfo string, l1Sig string) (*txtypes.L2SetRFQTxInfo, error) {
+	tx := new(txtypes.L2SetRFQTxInfo)
+	if err := json.Unmarshal([]byte(txInfo), tx); err != nil {
+		return nil, fmt.Errorf("invalid SetRFQ txInfo: %w", err)
+	}
+	if tx.AccountIndex != accountIndex {
+		return nil, fmt.Errorf("the RFQ is not the account %d's", accountIndex)
+	}
+	if err := tx.Validate(); err != nil {
+		return nil, fmt.Errorf("invalid SetRFQ txInfo: %w", err)
+	}
+	if len(tx.Sig) == 0 {
+		return nil, errors.New("the RFQ is not signed")
+	}
+	if tx.RecipientAccountIndex == txtypes.NilAccountIndex {
+		return nil, errors.New("only a directed RFQ carries an L1 signature")
+	}
+	if tx.L1Sig != "" {
+		return nil, errors.New("the RFQ already carries an L1 signature")
+	}
+	if !strings.HasPrefix(l1Sig, "0x") {
+		l1Sig = "0x" + l1Sig
+	}
+	sig, err := hexutil.Decode(l1Sig)
+	if err != nil || len(sig) != txtypes.L1SignatureLength {
+		return nil, fmt.Errorf("the L1 signature must be %d bytes of hex", txtypes.L1SignatureLength)
+	}
+	tx.L1Sig = hexutil.Encode(sig)
+	return tx, nil
+}
+
 func optionalSignedAmount(v js.Value, name string) (*int64, error) {
 	if isMissing(v) {
 		return nil, nil
@@ -176,9 +228,7 @@ func SignSetRFQ(this js.Value, args []js.Value) any {
 		recipientAccountIndex := int64(checkedWholeInt(recipient))
 		req.RecipientAccountIndex = &recipientAccountIndex
 	}
-	if rfqExpiredAt := args[6]; !isMissing(rfqExpiredAt) {
-		req.RFQExpiredAt = int64(checkedWholeInt(rfqExpiredAt))
-	}
+	req.RFQExpiredAt = optionalExpiredAt(args[6])
 	ops := rfqTxOpts(args, 7)
 	return promiseResult(func(resolve js.Value) {
 		tx, err := client.GetSetRFQTransaction(req, ops)
@@ -186,13 +236,36 @@ func SignSetRFQ(this js.Value, args []js.Value) any {
 			resolve.Invoke(errToJson(err))
 			return
 		}
+		body, err := SetRFQL1SignBody(tx, client.ChainId())
+		if err != nil {
+			resolve.Invoke(errToJson(err))
+			return
+		}
 		resp := getTxResponse(tx, client.ChainId())
-		if tx.RecipientAccountIndex != txtypes.NilAccountIndex {
-			if msg, err := tx.GetL1SignatureBody(client.ChainId()); err == nil {
-				resp["messageToSign"] = msg
-			}
+		if _, failed := resp["error"]; !failed && body != "" {
+			resp["messageToSign"] = body
 		}
 		resolve.Invoke(resp)
+	})
+}
+
+// AttachSetRFQL1Sig adds the wallet's L1 signature over messageToSign to a directed SetRFQ.
+// Args: (accountIndex, txInfo, l1Sig).
+func AttachSetRFQL1Sig(this js.Value, args []js.Value) any {
+	client, err := rfqClient(args)
+	if err != nil {
+		return errPromise(err)
+	}
+	accountIndex := int64(checkedWholeInt(args[0]))
+	txInfo := checkedString(args[1])
+	l1Sig := checkedString(args[2])
+	return promiseResult(func(resolve js.Value) {
+		tx, err := attachSetRFQL1Sig(accountIndex, txInfo, l1Sig)
+		if err != nil {
+			resolve.Invoke(errToJson(err))
+			return
+		}
+		resolve.Invoke(getTxResponse(tx, client.ChainId()))
 	})
 }
 
@@ -206,8 +279,8 @@ func SignSetRFQQuote(this js.Value, args []js.Value) any {
 	}
 	req := &types.SetRFQQuoteTxReq{
 		RFQIndex:     int64(checkedWholeInt(args[1])),
-		BidExpiredAt: int64(checkedWholeInt(args[3])),
-		AskExpiredAt: int64(checkedWholeInt(args[5])),
+		BidExpiredAt: optionalExpiredAt(args[3]),
+		AskExpiredAt: optionalExpiredAt(args[5]),
 	}
 	if req.BidAmount, err = optionalSignedAmount(args[2], "bidAmount"); err != nil {
 		return errPromise(err)

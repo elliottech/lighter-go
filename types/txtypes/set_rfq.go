@@ -180,6 +180,9 @@ func (txInfo *L2SetRFQTxInfo) Validate() error {
 	}
 
 	if txInfo.L1Sig != "" {
+		if len(txInfo.L1Sig) != 2*L1SignatureLength+2 {
+			return ErrInvalidL1Signature
+		}
 		signatureContent, err := hexutil.Decode(txInfo.L1Sig)
 		if err != nil || len(signatureContent) != L1SignatureLength {
 			return ErrInvalidL1Signature
