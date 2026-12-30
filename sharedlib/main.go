@@ -147,27 +147,23 @@ func wrapErr(err any) *C.char {
 	return C.CString(fmt.Sprintf("%v", err))
 }
 
-func messageToSign(txInfo txtypes.TxInfo) string {
+func messageToSign(txInfo txtypes.TxInfo) (string, error) {
 	switch typed := txInfo.(type) {
 	case *txtypes.L2ChangePubKeyTxInfo:
-		return typed.GetL1SignatureBody()
+		return typed.GetL1SignatureBody(), nil
 	case *txtypes.L2ChangeECDSAPubKeyTxInfo:
-		return typed.GetL1SignatureBody(chainId)
+		return typed.GetL1SignatureBody(chainId), nil
 	case *txtypes.L2TransferTxInfo:
-		return typed.GetL1SignatureBody(chainId)
+		return typed.GetL1SignatureBody(chainId), nil
 	case *txtypes.L2ApproveIntegratorTxInfo:
-		return typed.GetL1SignatureBody(chainId)
+		return typed.GetL1SignatureBody(chainId), nil
 	case *txtypes.L2SetRFQTxInfo:
 		if typed.RecipientAccountIndex == txtypes.NilAccountIndex {
-			return ""
+			return "", nil
 		}
-		msg, err := typed.GetL1SignatureBody(chainId)
-		if err != nil {
-			return ""
-		}
-		return msg
+		return typed.GetL1SignatureBody(chainId)
 	default:
-		return ""
+		return "", nil
 	}
 }
 
@@ -192,13 +188,18 @@ func convertTxInfoToResponse(txInfo txtypes.TxInfo, err error) C.SignedTxRespons
 		return signedTxResponseErr(err)
 	}
 
+	msg, err := messageToSign(txInfo)
+	if err != nil {
+		return signedTxResponseErr(err)
+	}
+
 	resp := C.SignedTxResponse{
 		txType: C.uint8_t(txInfo.GetTxType()),
 		txInfo: C.CString(txInfoStr),
 		txHash: C.CString(txInfo.GetTxHash()),
 	}
 
-	if msg := messageToSign(txInfo); msg != "" {
+	if msg != "" {
 		resp.messageToSign = C.CString(msg)
 	}
 
@@ -1257,6 +1258,9 @@ func SignSetRFQQuote(cReq *C.SetRFQQuoteTxReq, cSkipNonce C.uint8_t, cNonce C.lo
 	if err != nil {
 		return signedTxResponseErr(err)
 	}
+	if cReq == nil {
+		return signedTxResponseErr("nil request")
+	}
 
 	tx := &types.SetRFQQuoteTxReq{
 		RFQIndex:     int64(cReq.RFQIndex),
@@ -1288,6 +1292,9 @@ func SignExecuteRFQ(cReq *C.ExecuteRFQTxReq, cSkipNonce C.uint8_t, cNonce C.long
 	c, err := getClient(cApiKeyIndex, cAccountIndex)
 	if err != nil {
 		return signedTxResponseErr(err)
+	}
+	if cReq == nil {
+		return signedTxResponseErr("nil request")
 	}
 
 	tx := &types.ExecuteRFQTxReq{

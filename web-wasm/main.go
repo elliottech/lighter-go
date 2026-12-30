@@ -66,6 +66,7 @@ func main() {
 	register("_signSetMMP", SignSetMMP)
 	register("_signResetMMP", SignResetMMP)
 	register("_signSetRFQ", SignSetRFQ)
+	register("_attachSetRFQL1Sig", AttachSetRFQL1Sig)
 	register("_signSetRFQQuote", SignSetRFQQuote)
 	register("_signExecuteRFQ", SignExecuteRFQ)
 	js.Global().Set("_signerVersion", 2)
