@@ -255,6 +255,66 @@ func (c *TxClient) GetUpdateMarginTransaction(tx *types.UpdateMarginTxReq, ops *
 	return txInfo, nil
 }
 
+func (c *TxClient) GetSetMMPTransaction(tx *types.SetMMPTxReq, ops *types.TransactOpts) (*txtypes.L2SetMMPTxInfo, error) {
+	ops, err := c.FullFillDefaultOps(ops)
+	if err != nil {
+		return nil, err
+	}
+	txInfo, err := types.ConstructSetMMPTx(c.keyManager, c.chainId, tx, ops)
+	if err != nil {
+		return nil, err
+	}
+	return txInfo, nil
+}
+
+func (c *TxClient) GetResetMMPTransaction(tx *types.ResetMMPTxReq, ops *types.TransactOpts) (*txtypes.L2ResetMMPTxInfo, error) {
+	ops, err := c.FullFillDefaultOps(ops)
+	if err != nil {
+		return nil, err
+	}
+	txInfo, err := types.ConstructResetMMPTx(c.keyManager, c.chainId, tx, ops)
+	if err != nil {
+		return nil, err
+	}
+	return txInfo, nil
+}
+
+func (c *TxClient) GetSetRFQTransaction(tx *types.SetRFQTxReq, ops *types.TransactOpts) (*txtypes.L2SetRFQTxInfo, error) {
+	ops, err := c.FullFillDefaultOps(ops)
+	if err != nil {
+		return nil, err
+	}
+	txInfo, err := types.ConstructSetRFQTx(c.keyManager, c.chainId, tx, ops)
+	if err != nil {
+		return nil, err
+	}
+	return txInfo, nil
+}
+
+func (c *TxClient) GetSetRFQQuoteTransaction(tx *types.SetRFQQuoteTxReq, ops *types.TransactOpts) (*txtypes.L2SetRFQQuoteTxInfo, error) {
+	ops, err := c.FullFillDefaultOps(ops)
+	if err != nil {
+		return nil, err
+	}
+	txInfo, err := types.ConstructSetRFQQuoteTx(c.keyManager, c.chainId, tx, ops)
+	if err != nil {
+		return nil, err
+	}
+	return txInfo, nil
+}
+
+func (c *TxClient) GetExecuteRFQTransaction(tx *types.ExecuteRFQTxReq, ops *types.TransactOpts) (*txtypes.L2ExecuteRFQTxInfo, error) {
+	ops, err := c.FullFillDefaultOps(ops)
+	if err != nil {
+		return nil, err
+	}
+	txInfo, err := types.ConstructExecuteRFQTx(c.keyManager, c.chainId, tx, ops)
+	if err != nil {
+		return nil, err
+	}
+	return txInfo, nil
+}
+
 func (c *TxClient) GetBinaryOptionsOperatorCreateMarketTransaction(tx *types.BinaryOptionsOperatorCreateMarketTxReq, ops *types.TransactOpts) (*txtypes.BinaryOptionsOperatorCreateMarketTxInfo, error) {
 	ops, err := c.FullFillDefaultOps(ops)
 	if err != nil {

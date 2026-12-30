@@ -37,8 +37,9 @@ const (
 	AttributeTypeSelfTradeEqualityMode          = 7
 	AttributeTypeOrderOrderVersion              = 8
 	AttributeTypeRevokePubKeyWithoutL1Signature = 9
+	AttributeTypeIsMMP                          = 10
 
-	MaxAttributeType = AttributeTypeRevokePubKeyWithoutL1Signature
+	MaxAttributeType = AttributeTypeIsMMP
 )
 
 type AttibuteConfig struct {
@@ -113,6 +114,13 @@ var AttributeTypeToConfig = map[uint8]*AttibuteConfig{
 		NilValue:          0,
 		InvalidRangeError: ErrRevokePubKeyWithoutL1SignatureInvalid,
 	},
+	AttributeTypeIsMMP: {
+		ByteSize:          1,
+		MinValue:          0,
+		MaxValue:          1,
+		NilValue:          0,
+		InvalidRangeError: ErrIsMMPAttributeInvalid,
+	},
 }
 
 type L2TxAttributes map[uint8]int64 // Type to value
@@ -126,6 +134,10 @@ func (attr L2TxAttributes) GetValueOrDefault(attrType uint8) int64 {
 		return AttributeTypeToConfig[attrType].NilValue
 	}
 	return value
+}
+
+func (attr L2TxAttributes) IsMMP() bool {
+	return attr.GetValueOrDefault(AttributeTypeIsMMP) == 1
 }
 
 func (attr L2TxAttributes) getIsNilInfos() L2TxAttributeIsNilMap {

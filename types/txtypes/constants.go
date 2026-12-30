@@ -65,6 +65,12 @@ const (
 
 	TxTypeL2ChangeECDSAPubKey = 54
 
+	TxTypeL2SetMMP     = 62
+	TxTypeL2ResetMMP   = 63
+	TxTypeL2SetRFQ     = 64
+	TxTypeL2SetRFQQuote = 65
+	TxTypeL2ExecuteRFQ = 66
+
 	TxTypeL1BurnShares    = 30
 	TxTypeL1RegisterAsset = 31
 	TxTypeL1UpdateAsset   = 32
@@ -164,6 +170,7 @@ const (
 
 	MinAccountIndex       int64 = -1
 	MaxAccountIndex       int64 = 281474976710654 // (1 << 48) - 2
+	NilAccountIndex       int64 = (1 << 48) - 1
 	MaxMasterAccountIndex int64 = 140737488355327 // (1 << 47) - 1
 	MinSubAccountIndex    int64 = 140737488355328 // (1 << 47)
 	MinApiKeyIndex        uint8 = 0
@@ -223,6 +230,29 @@ const (
 	MinStakingSharesToMintOrBurn int64 = 1
 	MaxStakingSharesToMintOrBurn int64 = (1 << 60) - 1
 	MaxStakingPoolShares         int64 = (1 << 60) - 1
+
+	NilSystemAssetIndex uint16 = 0
+	MinSystemAssetIndex uint16 = 1
+	MaxSystemAssetIndex uint16 = 511
+
+	// Market maker protection (MMP). WindowMs 0 disables MMP for the system asset, a limit of 0 is off.
+	MMPMinWindowMs     uint32 = 100
+	MMPMaxWindowMs     uint32 = 60_000
+	MMPMaxFrozenTimeMs uint32 = 86_400_000
+	MMPMaxLimit        int64  = (1 << 48) - 1
+
+	// An RFQ has one perps leg, one spot leg and RFQMaxOptionLegs options legs, signed in that order.
+	RFQPerpLegSlot        = 0
+	RFQSpotLegSlot        = 1
+	RFQFirstOptionLegSlot = 2
+	RFQMaxOptionLegs      = 16
+	RFQLegCount           = RFQFirstOptionLegSlot + RFQMaxOptionLegs
+
+	MinRFQIndex int64 = 1
+	MaxRFQIndex int64 = (1 << 32) - 1
+
+	// Largest absolute value of an RFQ quote, in USDC ticks.
+	RFQMaxQuoteAmount int64 = (1 << 56) - 1
 
 	NbAttributesPerTx = 4
 

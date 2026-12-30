@@ -489,6 +489,22 @@ func (c *LightClient) GetBinaryOptionsOperatorSettleMarketTransaction(tx *Binary
 	return ConstructBinaryOptionsOperatorSettleMarketTx(c.keyManager, c.chainId, tx, ops)
 }
 
+func (c *LightClient) GetSetMMPTransaction(tx *SetMMPTxReq, ops *TransactOpts) (*txtypes.L2SetMMPTxInfo, error) {
+	ops, err := c.FullFillDefaultOps(ops)
+	if err != nil {
+		return nil, err
+	}
+	return ConstructSetMMPTx(c.keyManager, c.chainId, tx, ops)
+}
+
+func (c *LightClient) GetResetMMPTransaction(tx *ResetMMPTxReq, ops *TransactOpts) (*txtypes.L2ResetMMPTxInfo, error) {
+	ops, err := c.FullFillDefaultOps(ops)
+	if err != nil {
+		return nil, err
+	}
+	return ConstructResetMMPTx(c.keyManager, c.chainId, tx, ops)
+}
+
 func (c *LightClient) SignMessage(message string) (string, error) {
 	switch keyType := c.keyManager.KeyType(); keyType {
 	case signer.KeyTypeSchnorr:
@@ -625,6 +641,16 @@ func getTxResponse(tx interface{}, lighterChainId uint32) map[string]any {
 	case *txtypes.BinaryOptionsOperatorUpdateMarketTxInfo:
 		hash, err = t.Hash(lighterChainId)
 	case *txtypes.BinaryOptionsOperatorSettleMarketTxInfo:
+		hash, err = t.Hash(lighterChainId)
+	case *txtypes.L2SetMMPTxInfo:
+		hash, err = t.Hash(lighterChainId)
+	case *txtypes.L2ResetMMPTxInfo:
+		hash, err = t.Hash(lighterChainId)
+	case *txtypes.L2SetRFQTxInfo:
+		hash, err = t.Hash(lighterChainId)
+	case *txtypes.L2SetRFQQuoteTxInfo:
+		hash, err = t.Hash(lighterChainId)
+	case *txtypes.L2ExecuteRFQTxInfo:
 		hash, err = t.Hash(lighterChainId)
 	default:
 		return errToJson(fmt.Errorf("unknown tx type"))

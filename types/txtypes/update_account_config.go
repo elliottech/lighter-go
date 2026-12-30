@@ -54,7 +54,7 @@ func (txInfo *L2UpdateAccountConfigTxInfo) Validate() error {
 	}
 
 	// AccountTradingMode
-	if txInfo.AccountTradingMode != 0 && txInfo.AccountTradingMode != 1 {
+	if txInfo.AccountTradingMode != 0 && txInfo.AccountTradingMode != 1 && txInfo.AccountTradingMode != 2 {
 		return ErrInvalidAccountTradingMode
 	}
 

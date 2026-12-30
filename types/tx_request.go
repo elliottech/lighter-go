@@ -33,6 +33,7 @@ type L2TxAttributes struct {
 	SelfTradeEqualityMode          *uint8
 	OrderVersion                   *int64
 	RevokePubKeyWithoutL1Signature *uint8
+	IsMMP                          *uint8
 }
 
 func (attr *L2TxAttributes) IsEmpty() bool {
@@ -45,7 +46,8 @@ func (attr *L2TxAttributes) IsEmpty() bool {
 			attr.SelfTradeBehaviorMode == nil &&
 			attr.SelfTradeEqualityMode == nil &&
 			attr.OrderVersion == nil &&
-			attr.RevokePubKeyWithoutL1Signature == nil)
+			attr.RevokePubKeyWithoutL1Signature == nil &&
+			attr.IsMMP == nil)
 }
 
 type PublicKey = gFp5.Element
@@ -176,6 +178,65 @@ type UpdateMarginTxReq struct {
 	Direction   uint8
 }
 
+// SetMMPTxReq sets the market maker protection config of one system asset.
+// Quantity and delta limits are integers scaled by 10^MMPDeltaDecimals of the system asset.
+// Vega limits are scaled by 10^MMPVegaDecimals.
+type SetMMPTxReq struct {
+	SystemAssetIndex uint16
+	WindowMs         uint32
+	FrozenTimeMs     uint32
+	QtyLimit         int64
+	NetDeltaLimit    int64
+	AbsDeltaLimit    int64
+	NetVegaLimit     int64
+	AbsVegaLimit     int64
+}
+
+type ResetMMPTxReq struct {
+	SystemAssetIndex uint16
+}
+
+// RFQLegReq is one order book operation of an RFQ package.
+// IsAsk is the requester's side when buying the package.
+type RFQLegReq struct {
+	MarketIndex int64
+	Size        int64
+	IsAsk       uint8
+}
+
+// SetRFQTxReq sets the account's request for quote, replacing the active one.
+// A nil request, or one without legs, cancels the active RFQ.
+// RecipientAccountIndex directs the RFQ to one account; nil lets anyone quote.
+// RFQExpiredAt is when the RFQ expires in milliseconds; 0 lasts as long as an RFQ can.
+type SetRFQTxReq struct {
+	SystemAssetIndex      uint16
+	PerpLeg               *RFQLegReq
+	SpotLeg               *RFQLegReq
+	OptionLegs            []RFQLegReq
+	RecipientAccountIndex *int64
+	RFQExpiredAt          int64
+}
+
+// SetRFQQuoteTxReq sets the account's quotes on an RFQ, signed USDC amounts for the whole package.
+// A nil amount removes the quote on that side.
+// BidExpiredAt/AskExpiredAt is in milliseconds; 0 lasts as long as the RFQ.
+type SetRFQQuoteTxReq struct {
+	RFQIndex     int64
+	BidAmount    *int64
+	BidExpiredAt int64
+	AskAmount    *int64
+	AskExpiredAt int64
+}
+
+// ExecuteRFQTxReq trades the account's RFQ against its best quote.
+// IsAsk 0 buys from the lowest ask, IsAsk 1 sells to the highest bid.
+// LimitAmount is the worst signed USDC amount accepted; nil accepts any.
+type ExecuteRFQTxReq struct {
+	RFQIndex    int64
+	IsAsk       uint8
+	LimitAmount *int64
+}
+
 // BinaryOptionsOperatorCreateMarketTxReq creates a binary options market with USDC as base and quote asset.
 // SizeExtensionMultiplier and QuoteExtensionMultiplier are derived from SizeDecimals, PriceDecimals and SettlementCap.
 type BinaryOptionsOperatorCreateMarketTxReq struct {
@@ -291,6 +352,9 @@ func ConstructL2TxAttributes(attr *L2TxAttributes) txtypes.L2TxAttributes {
 	}
 	if attr.RevokePubKeyWithoutL1Signature != nil {
 		l2TxAttributes[txtypes.AttributeTypeRevokePubKeyWithoutL1Signature] = int64(*attr.RevokePubKeyWithoutL1Signature)
+	}
+	if attr.IsMMP != nil {
+		l2TxAttributes[txtypes.AttributeTypeIsMMP] = int64(*attr.IsMMP)
 	}
 	return l2TxAttributes
 }
@@ -796,6 +860,116 @@ func ConstructUpdateMarginTx(key signer.Signer, lighterChainId uint32, tx *Updat
 	return convertedTx, nil
 }
 
+func ConstructSetMMPTx(key signer.Signer, lighterChainId uint32, tx *SetMMPTxReq, ops *TransactOpts) (*txtypes.L2SetMMPTxInfo, error) {
+	convertedTx := ConvertSetMMPTx(tx, ops)
+	err := convertedTx.Validate()
+	if err != nil {
+		return nil, err
+	}
+
+	msgHash, err := convertedTx.Hash(lighterChainId)
+	if err != nil {
+		return nil, err
+	}
+
+	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	if err != nil {
+		return nil, err
+	}
+
+	convertedTx.SignedHash = ethCommon.Bytes2Hex(msgHash)
+	convertedTx.Sig = signature
+	return convertedTx, nil
+}
+
+func ConstructResetMMPTx(key signer.Signer, lighterChainId uint32, tx *ResetMMPTxReq, ops *TransactOpts) (*txtypes.L2ResetMMPTxInfo, error) {
+	convertedTx := ConvertResetMMPTx(tx, ops)
+	err := convertedTx.Validate()
+	if err != nil {
+		return nil, err
+	}
+
+	msgHash, err := convertedTx.Hash(lighterChainId)
+	if err != nil {
+		return nil, err
+	}
+
+	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	if err != nil {
+		return nil, err
+	}
+
+	convertedTx.SignedHash = ethCommon.Bytes2Hex(msgHash)
+	convertedTx.Sig = signature
+	return convertedTx, nil
+}
+
+func ConstructSetRFQTx(key signer.Signer, lighterChainId uint32, tx *SetRFQTxReq, ops *TransactOpts) (*txtypes.L2SetRFQTxInfo, error) {
+	convertedTx, err := ConvertSetRFQTx(tx, ops)
+	if err != nil {
+		return nil, err
+	}
+	if err := convertedTx.Validate(); err != nil {
+		return nil, err
+	}
+
+	msgHash, err := convertedTx.Hash(lighterChainId)
+	if err != nil {
+		return nil, err
+	}
+
+	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	if err != nil {
+		return nil, err
+	}
+
+	convertedTx.SignedHash = ethCommon.Bytes2Hex(msgHash)
+	convertedTx.Sig = signature
+	return convertedTx, nil
+}
+
+func ConstructSetRFQQuoteTx(key signer.Signer, lighterChainId uint32, tx *SetRFQQuoteTxReq, ops *TransactOpts) (*txtypes.L2SetRFQQuoteTxInfo, error) {
+	convertedTx := ConvertSetRFQQuoteTx(tx, ops)
+	if err := convertedTx.Validate(); err != nil {
+		return nil, err
+	}
+
+	msgHash, err := convertedTx.Hash(lighterChainId)
+	if err != nil {
+		return nil, err
+	}
+
+	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	if err != nil {
+		return nil, err
+	}
+
+	convertedTx.SignedHash = ethCommon.Bytes2Hex(msgHash)
+	convertedTx.Sig = signature
+	return convertedTx, nil
+}
+
+func ConstructExecuteRFQTx(key signer.Signer, lighterChainId uint32, tx *ExecuteRFQTxReq, ops *TransactOpts) (*txtypes.L2ExecuteRFQTxInfo, error) {
+	convertedTx := ConvertExecuteRFQTx(tx, ops)
+	if err := convertedTx.Validate(); err != nil {
+		return nil, err
+	}
+
+	msgHash, err := convertedTx.Hash(lighterChainId)
+	if err != nil {
+		return nil, err
+	}
+
+	signature, err := key.Sign(msgHash, p2.NewPoseidon2())
+	if err != nil {
+		return nil, err
+	}
+
+	convertedTx.SignedHash = ethCommon.Bytes2Hex(msgHash)
+	convertedTx.Sig = signature
+	return convertedTx, nil
+}
+
 func ConstructUpdateAccountConfigTx(key signer.Signer, lighterChainId uint32, tx *UpdateAccountConfigTxReq, ops *TransactOpts) (*txtypes.L2UpdateAccountConfigTxInfo, error) {
 	convertedTx := ConvertUpdateAccountConfigTx(tx, ops)
 	err := convertedTx.Validate()
@@ -1203,6 +1377,131 @@ func ConvertUpdateMarginTx(tx *UpdateMarginTxReq, ops *TransactOpts) *txtypes.L2
 		Nonce:          *ops.Nonce,
 		L2TxAttributes: ConstructL2TxAttributes(ops.TxAttributes),
 	}
+}
+
+func ConvertSetMMPTx(tx *SetMMPTxReq, ops *TransactOpts) *txtypes.L2SetMMPTxInfo {
+	return &txtypes.L2SetMMPTxInfo{
+		AccountIndex:     *ops.FromAccountIndex,
+		ApiKeyIndex:      *ops.ApiKeyIndex,
+		SystemAssetIndex: tx.SystemAssetIndex,
+		WindowMs:         tx.WindowMs,
+		FrozenTimeMs:     tx.FrozenTimeMs,
+		QtyLimit:         tx.QtyLimit,
+		NetDeltaLimit:    tx.NetDeltaLimit,
+		AbsDeltaLimit:    tx.AbsDeltaLimit,
+		NetVegaLimit:     tx.NetVegaLimit,
+		AbsVegaLimit:     tx.AbsVegaLimit,
+		ExpiredAt:        ops.ExpiredAt,
+		Nonce:            *ops.Nonce,
+		L2TxAttributes:   ConstructL2TxAttributes(ops.TxAttributes),
+	}
+}
+
+func ConvertResetMMPTx(tx *ResetMMPTxReq, ops *TransactOpts) *txtypes.L2ResetMMPTxInfo {
+	return &txtypes.L2ResetMMPTxInfo{
+		AccountIndex:     *ops.FromAccountIndex,
+		ApiKeyIndex:      *ops.ApiKeyIndex,
+		SystemAssetIndex: tx.SystemAssetIndex,
+		ExpiredAt:        ops.ExpiredAt,
+		Nonce:            *ops.Nonce,
+		L2TxAttributes:   ConstructL2TxAttributes(ops.TxAttributes),
+	}
+}
+
+func ConvertSetRFQTx(tx *SetRFQTxReq, ops *TransactOpts) (*txtypes.L2SetRFQTxInfo, error) {
+	txInfo := &txtypes.L2SetRFQTxInfo{
+		AccountIndex:          *ops.FromAccountIndex,
+		ApiKeyIndex:           *ops.ApiKeyIndex,
+		ExpiredAt:             ops.ExpiredAt,
+		Nonce:                 *ops.Nonce,
+		L2TxAttributes:        ConstructL2TxAttributes(ops.TxAttributes),
+		RecipientAccountIndex: txtypes.NilAccountIndex,
+	}
+	for slot := range txtypes.RFQLegCount {
+		txInfo.SetLegSlot(slot, txtypes.RFQLeg{MarketIndex: txtypes.NilMarketIndex})
+	}
+	if tx == nil {
+		return txInfo, nil
+	}
+	if len(tx.OptionLegs) > txtypes.RFQMaxOptionLegs {
+		return nil, fmt.Errorf("an RFQ can have at most %d options legs", txtypes.RFQMaxOptionLegs)
+	}
+	setLeg := func(slot int, leg *RFQLegReq) error {
+		if leg == nil {
+			return nil
+		}
+		if leg.Size <= 0 {
+			return fmt.Errorf("an RFQ leg needs a positive size")
+		}
+		txInfo.SetLegSlot(slot, txtypes.RFQLeg{MarketIndex: leg.MarketIndex, Size: leg.Size, IsAsk: leg.IsAsk})
+		return nil
+	}
+	if err := setLeg(txtypes.RFQPerpLegSlot, tx.PerpLeg); err != nil {
+		return nil, err
+	}
+	if err := setLeg(txtypes.RFQSpotLegSlot, tx.SpotLeg); err != nil {
+		return nil, err
+	}
+	for i := range tx.OptionLegs {
+		if err := setLeg(txtypes.RFQFirstOptionLegSlot+i, &tx.OptionLegs[i]); err != nil {
+			return nil, err
+		}
+	}
+	if hasRFQLeg(txInfo) {
+		txInfo.SystemAssetIndex = tx.SystemAssetIndex
+		txInfo.RFQExpiredAt = tx.RFQExpiredAt
+		if tx.RecipientAccountIndex != nil {
+			txInfo.RecipientAccountIndex = *tx.RecipientAccountIndex
+		}
+	} else if tx.RecipientAccountIndex != nil {
+		return nil, fmt.Errorf("a directed RFQ needs at least one leg")
+	} else if tx.RFQExpiredAt != 0 {
+		return nil, fmt.Errorf("an RFQ with an expiry needs at least one leg")
+	}
+	return txInfo, nil
+}
+
+func hasRFQLeg(txInfo *txtypes.L2SetRFQTxInfo) bool {
+	for _, leg := range txInfo.LegSlots() {
+		if leg.Size != 0 {
+			return true
+		}
+	}
+	return false
+}
+
+func ConvertSetRFQQuoteTx(tx *SetRFQQuoteTxReq, ops *TransactOpts) *txtypes.L2SetRFQQuoteTxInfo {
+	txInfo := &txtypes.L2SetRFQQuoteTxInfo{
+		AccountIndex:   *ops.FromAccountIndex,
+		ApiKeyIndex:    *ops.ApiKeyIndex,
+		RFQIndex:       tx.RFQIndex,
+		ExpiredAt:      ops.ExpiredAt,
+		Nonce:          *ops.Nonce,
+		L2TxAttributes: ConstructL2TxAttributes(ops.TxAttributes),
+	}
+	if tx.BidAmount != nil {
+		txInfo.HasBid, txInfo.BidAmount, txInfo.BidExpiredAt = 1, *tx.BidAmount, tx.BidExpiredAt
+	}
+	if tx.AskAmount != nil {
+		txInfo.HasAsk, txInfo.AskAmount, txInfo.AskExpiredAt = 1, *tx.AskAmount, tx.AskExpiredAt
+	}
+	return txInfo
+}
+
+func ConvertExecuteRFQTx(tx *ExecuteRFQTxReq, ops *TransactOpts) *txtypes.L2ExecuteRFQTxInfo {
+	txInfo := &txtypes.L2ExecuteRFQTxInfo{
+		AccountIndex:   *ops.FromAccountIndex,
+		ApiKeyIndex:    *ops.ApiKeyIndex,
+		RFQIndex:       tx.RFQIndex,
+		IsAsk:          tx.IsAsk,
+		ExpiredAt:      ops.ExpiredAt,
+		Nonce:          *ops.Nonce,
+		L2TxAttributes: ConstructL2TxAttributes(ops.TxAttributes),
+	}
+	if tx.LimitAmount != nil {
+		txInfo.HasLimit, txInfo.LimitAmount = 1, *tx.LimitAmount
+	}
+	return txInfo
 }
 
 func ConvertUpdateAccountConfigTx(tx *UpdateAccountConfigTxReq, ops *TransactOpts) *txtypes.L2UpdateAccountConfigTxInfo {

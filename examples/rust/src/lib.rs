@@ -304,6 +304,7 @@ impl LighterLib {
         integrator_maker_fee: i32,
         self_trade_behavior_mode: u8,
         self_trade_equality_mode: u8,
+        is_mmp: u8,
         skip_nonce: u8,
         nonce: i64,
         api_key_index: i32,
@@ -313,7 +314,7 @@ impl LighterLib {
             let f: Symbol<
                 unsafe extern "C" fn(
                     i64, i64, i64, i32, i32, i32, i32, i32, i32, i64,
-                    i64, i32, i32, u8, u8, u8, i64, i32, i64,
+                    i64, i32, i32, u8, u8, u8, u8, i64, i32, i64,
                 ) -> RawSignedTxResponse,
             > = self.lib.get(b"SignCreateOrder\0").unwrap();
             raw_to_signed_tx(f(
@@ -332,6 +333,7 @@ impl LighterLib {
                 integrator_maker_fee,
                 self_trade_behavior_mode,
                 self_trade_equality_mode,
+                is_mmp,
                 skip_nonce,
                 nonce,
                 api_key_index,
