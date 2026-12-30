@@ -186,7 +186,13 @@ func SignSetRFQ(this js.Value, args []js.Value) any {
 			resolve.Invoke(errToJson(err))
 			return
 		}
-		resolve.Invoke(getTxResponse(tx, client.ChainId()))
+		resp := getTxResponse(tx, client.ChainId())
+		if tx.RecipientAccountIndex != txtypes.NilAccountIndex {
+			if msg, err := tx.GetL1SignatureBody(client.ChainId()); err == nil {
+				resp["messageToSign"] = msg
+			}
+		}
+		resolve.Invoke(resp)
 	})
 }
 

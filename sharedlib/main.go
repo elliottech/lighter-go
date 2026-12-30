@@ -157,6 +157,15 @@ func messageToSign(txInfo txtypes.TxInfo) string {
 		return typed.GetL1SignatureBody(chainId)
 	case *txtypes.L2ApproveIntegratorTxInfo:
 		return typed.GetL1SignatureBody(chainId)
+	case *txtypes.L2SetRFQTxInfo:
+		if typed.RecipientAccountIndex == txtypes.NilAccountIndex {
+			return ""
+		}
+		msg, err := typed.GetL1SignatureBody(chainId)
+		if err != nil {
+			return ""
+		}
+		return msg
 	default:
 		return ""
 	}
