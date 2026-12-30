@@ -18,6 +18,7 @@ import (
 const (
 	TemplateChangePubKey      = "Register Lighter Account\n\npubkey: 0x%s\nnonce: %s\naccount index: %s\napi key index: %s\nOnly sign this message for a trusted client!"
 	TemplateChangeECDSAPubKey = "Register Lighter Account\n\npubkey: 0x%s\nnonce: %s\naccount index: %s\napi key index: %s\nexpired at: %s\nchainId: %s"
+	TemplateSetDirectedRFQ    = "Set Directed RFQ\n\ntx hash: 0x%s\nOnly sign this message for a trusted client!"
 	TemplateTransfer          = "Transfer\n\nnonce: %s\nfrom: %s (route %s)\napi key: %s\nto: %s (route %s)\nasset: %s\namount: %s\nfee: %s" +
 		"\nchainId: %s\nmemo: %s\nOnly sign this message for a trusted client!"
 	TemplateSubAccount          = "Create Lighter Sub Account\n\nmaster account index: %s\nOnly sign this message for a trusted client!"
