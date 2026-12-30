@@ -99,6 +99,42 @@ typedef struct {
     int64_t NetVegaLimit;
     int64_t AbsVegaLimit;
 } SetMMPTxReq;
+
+typedef struct {
+    int64_t MarketIndex;
+    int64_t Size;
+    uint8_t IsAsk;
+} RFQLegReq;
+
+typedef struct {
+    uint16_t SystemAssetIndex;
+    uint8_t HasPerpLeg;
+    RFQLegReq PerpLeg;
+    uint8_t HasSpotLeg;
+    RFQLegReq SpotLeg;
+    uint8_t OptionLegCount;
+    RFQLegReq OptionLegs[16];
+    uint8_t HasRecipient;
+    int64_t RecipientAccountIndex;
+    int64_t RFQExpiredAt;
+} SetRFQTxReq;
+
+typedef struct {
+    int64_t RFQIndex;
+    uint8_t HasBid;
+    int64_t BidAmount;
+    int64_t BidExpiredAt;
+    uint8_t HasAsk;
+    int64_t AskAmount;
+    int64_t AskExpiredAt;
+} SetRFQQuoteTxReq;
+
+typedef struct {
+    int64_t RFQIndex;
+    uint8_t IsAsk;
+    uint8_t HasLimit;
+    int64_t LimitAmount;
+} ExecuteRFQTxReq;
 */
 import "C"
 
@@ -1140,6 +1176,122 @@ func SignResetMMP(cSystemAssetIndex C.uint16_t, cSkipNonce C.uint8_t, cNonce C.l
 	ops := getTransactOpts(cSkipNonce, cNonce)
 
 	txInfo, err := c.GetResetMMPTransaction(tx, ops)
+	return convertTxInfoToResponse(txInfo, err)
+}
+
+//export SignSetRFQ
+func SignSetRFQ(cReq *C.SetRFQTxReq, cSkipNonce C.uint8_t, cNonce C.longlong, cApiKeyIndex C.int, cAccountIndex C.longlong) (ret C.SignedTxResponse) {
+	defer func() {
+		if r := recover(); r != nil {
+			ret = signedTxResponsePanic(r)
+		}
+	}()
+
+	c, err := getClient(cApiKeyIndex, cAccountIndex)
+	if err != nil {
+		return signedTxResponseErr(err)
+	}
+
+	var tx *types.SetRFQTxReq
+	if cReq != nil {
+		if int(cReq.OptionLegCount) > txtypes.RFQMaxOptionLegs {
+			return signedTxResponseErr(fmt.Errorf("an RFQ can have at most %d options legs", txtypes.RFQMaxOptionLegs))
+		}
+		tx = &types.SetRFQTxReq{
+			SystemAssetIndex: uint16(cReq.SystemAssetIndex),
+			RFQExpiredAt:     int64(cReq.RFQExpiredAt),
+		}
+		if cReq.HasPerpLeg != 0 {
+			tx.PerpLeg = &types.RFQLegReq{
+				MarketIndex: int64(cReq.PerpLeg.MarketIndex),
+				Size:        int64(cReq.PerpLeg.Size),
+				IsAsk:       uint8(cReq.PerpLeg.IsAsk),
+			}
+		}
+		if cReq.HasSpotLeg != 0 {
+			tx.SpotLeg = &types.RFQLegReq{
+				MarketIndex: int64(cReq.SpotLeg.MarketIndex),
+				Size:        int64(cReq.SpotLeg.Size),
+				IsAsk:       uint8(cReq.SpotLeg.IsAsk),
+			}
+		}
+		if cReq.OptionLegCount > 0 {
+			tx.OptionLegs = make([]types.RFQLegReq, int(cReq.OptionLegCount))
+			for i := 0; i < int(cReq.OptionLegCount); i++ {
+				tx.OptionLegs[i] = types.RFQLegReq{
+					MarketIndex: int64(cReq.OptionLegs[i].MarketIndex),
+					Size:        int64(cReq.OptionLegs[i].Size),
+					IsAsk:       uint8(cReq.OptionLegs[i].IsAsk),
+				}
+			}
+		}
+		if cReq.HasRecipient != 0 {
+			recipient := int64(cReq.RecipientAccountIndex)
+			tx.RecipientAccountIndex = &recipient
+		}
+	}
+	ops := getTransactOpts(cSkipNonce, cNonce)
+
+	txInfo, err := c.GetSetRFQTransaction(tx, ops)
+	return convertTxInfoToResponse(txInfo, err)
+}
+
+//export SignSetRFQQuote
+func SignSetRFQQuote(cReq *C.SetRFQQuoteTxReq, cSkipNonce C.uint8_t, cNonce C.longlong, cApiKeyIndex C.int, cAccountIndex C.longlong) (ret C.SignedTxResponse) {
+	defer func() {
+		if r := recover(); r != nil {
+			ret = signedTxResponsePanic(r)
+		}
+	}()
+
+	c, err := getClient(cApiKeyIndex, cAccountIndex)
+	if err != nil {
+		return signedTxResponseErr(err)
+	}
+
+	tx := &types.SetRFQQuoteTxReq{
+		RFQIndex:     int64(cReq.RFQIndex),
+		BidExpiredAt: int64(cReq.BidExpiredAt),
+		AskExpiredAt: int64(cReq.AskExpiredAt),
+	}
+	if cReq.HasBid != 0 {
+		bid := int64(cReq.BidAmount)
+		tx.BidAmount = &bid
+	}
+	if cReq.HasAsk != 0 {
+		ask := int64(cReq.AskAmount)
+		tx.AskAmount = &ask
+	}
+	ops := getTransactOpts(cSkipNonce, cNonce)
+
+	txInfo, err := c.GetSetRFQQuoteTransaction(tx, ops)
+	return convertTxInfoToResponse(txInfo, err)
+}
+
+//export SignExecuteRFQ
+func SignExecuteRFQ(cReq *C.ExecuteRFQTxReq, cSkipNonce C.uint8_t, cNonce C.longlong, cApiKeyIndex C.int, cAccountIndex C.longlong) (ret C.SignedTxResponse) {
+	defer func() {
+		if r := recover(); r != nil {
+			ret = signedTxResponsePanic(r)
+		}
+	}()
+
+	c, err := getClient(cApiKeyIndex, cAccountIndex)
+	if err != nil {
+		return signedTxResponseErr(err)
+	}
+
+	tx := &types.ExecuteRFQTxReq{
+		RFQIndex: int64(cReq.RFQIndex),
+		IsAsk:    uint8(cReq.IsAsk),
+	}
+	if cReq.HasLimit != 0 {
+		limit := int64(cReq.LimitAmount)
+		tx.LimitAmount = &limit
+	}
+	ops := getTransactOpts(cSkipNonce, cNonce)
+
+	txInfo, err := c.GetExecuteRFQTransaction(tx, ops)
 	return convertTxInfoToResponse(txInfo, err)
 }
 
