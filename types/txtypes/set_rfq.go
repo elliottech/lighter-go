@@ -1,8 +1,13 @@
 package txtypes
 
 import (
+	"encoding/hex"
+	"fmt"
+
 	g "github.com/elliottech/poseidon_crypto/field/goldilocks"
 	p2 "github.com/elliottech/poseidon_crypto/hash/poseidon2_goldilocks_plonky2"
+	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/common/hexutil"
 )
 
 var _ TxInfo = (*L2SetRFQTxInfo)(nil)
@@ -39,6 +44,7 @@ type L2SetRFQTxInfo struct {
 	ExpiredAt  int64
 	Nonce      int64
 	Sig        []byte
+	L1Sig      string // signature of the L1 address over GetL1SignatureBody, needed for a directed RFQ
 	SignedHash string `json:"-"`
 
 	L2TxAttributes
@@ -84,6 +90,24 @@ func (txInfo *L2SetRFQTxInfo) GetTxInfo() (string, error) {
 
 func (txInfo *L2SetRFQTxInfo) GetTxHash() string {
 	return txInfo.SignedHash
+}
+
+// GetL1SignatureBody returns the message the L1 address signs for a directed RFQ.
+// It carries the L2 hash of the transaction instead of listing the fields, there are too many of them.
+func (txInfo *L2SetRFQTxInfo) GetL1SignatureBody(chainId uint32) (string, error) {
+	txHash, err := txInfo.Hash(chainId)
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf(TemplateSetDirectedRFQ, hex.EncodeToString(txHash)), nil
+}
+
+func (txInfo *L2SetRFQTxInfo) GetL1AddressBySignature(chainId uint32) (common.Address, error) {
+	body, err := txInfo.GetL1SignatureBody(chainId)
+	if err != nil {
+		return common.Address{}, err
+	}
+	return calculateL1AddressBySignature(body, txInfo.L1Sig), nil
 }
 
 func (txInfo *L2SetRFQTxInfo) Validate() error {
@@ -153,6 +177,13 @@ func (txInfo *L2SetRFQTxInfo) Validate() error {
 
 	if txInfo.ExpiredAt < 0 || txInfo.ExpiredAt > MaxTimestamp {
 		return ErrExpiredAtInvalid
+	}
+
+	if txInfo.L1Sig != "" {
+		signatureContent, err := hexutil.Decode(txInfo.L1Sig)
+		if err != nil || len(signatureContent) != L1SignatureLength {
+			return ErrInvalidL1Signature
+		}
 	}
 
 	return nil
