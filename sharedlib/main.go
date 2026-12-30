@@ -198,7 +198,7 @@ func CreateIntegratorTxAttributes(integratorAccountIndex int64, integratorTakerF
 	if orderVersion != txtypes.NilOrderVersion {
 		attr.OrderVersion = &orderVersion
 	}
-	if isMMP == 1 {
+	if isMMP != 0 {
 		attr.IsMMP = &isMMP
 	}
 	return &attr
@@ -1100,6 +1100,9 @@ func SignSetMMP(cReq *C.SetMMPTxReq, cSkipNonce C.uint8_t, cNonce C.longlong, cA
 	c, err := getClient(cApiKeyIndex, cAccountIndex)
 	if err != nil {
 		return signedTxResponseErr(err)
+	}
+	if cReq == nil {
+		return signedTxResponseErr("nil request")
 	}
 
 	tx := &types.SetMMPTxReq{
