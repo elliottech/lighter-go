@@ -642,6 +642,10 @@ func getTxResponse(tx interface{}, lighterChainId uint32) map[string]any {
 		hash, err = t.Hash(lighterChainId)
 	case *txtypes.BinaryOptionsOperatorSettleMarketTxInfo:
 		hash, err = t.Hash(lighterChainId)
+	case *txtypes.L2SetMMPTxInfo:
+		hash, err = t.Hash(lighterChainId)
+	case *txtypes.L2ResetMMPTxInfo:
+		hash, err = t.Hash(lighterChainId)
 	default:
 		return errToJson(fmt.Errorf("unknown tx type"))
 	}
