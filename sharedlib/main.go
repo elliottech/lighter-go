@@ -91,8 +91,6 @@ typedef struct {
 */
 import "C"
 
-var chainId uint32
-
 func wrapErr(err any) *C.char {
 	if err == nil {
 		return nil
@@ -100,7 +98,7 @@ func wrapErr(err any) *C.char {
 	return C.CString(fmt.Sprintf("%v", err))
 }
 
-func messageToSign(txInfo txtypes.TxInfo) string {
+func messageToSign(txInfo txtypes.TxInfo, chainId uint32) string {
 	switch typed := txInfo.(type) {
 	case *txtypes.L2ChangePubKeyTxInfo:
 		return typed.GetL1SignatureBody()
@@ -123,7 +121,7 @@ func signedTxResponsePanic(err any) C.SignedTxResponse {
 	return signedTxResponseErr(fmt.Errorf("panic: %v", err))
 }
 
-func convertTxInfoToResponse(txInfo txtypes.TxInfo, err error) C.SignedTxResponse {
+func convertTxInfoToResponse(txInfo txtypes.TxInfo, err error, chainId uint32) C.SignedTxResponse {
 	if err != nil {
 		return signedTxResponseErr(err)
 	}
@@ -142,7 +140,7 @@ func convertTxInfoToResponse(txInfo txtypes.TxInfo, err error) C.SignedTxRespons
 		txHash: C.CString(txInfo.GetTxHash()),
 	}
 
-	if msg := messageToSign(txInfo); msg != "" {
+	if msg := messageToSign(txInfo, chainId); msg != "" {
 		resp.messageToSign = C.CString(msg)
 	}
 
@@ -285,7 +283,7 @@ func CreateClient(cUrl *C.char, cPrivateKey *C.char, cChainId C.int, cApiKeyInde
 
 	url := C.GoString(cUrl)
 	privateKey := C.GoString(cPrivateKey)
-	chainId = uint32(cChainId)
+	chainId := uint32(cChainId)
 	apiKeyIndex := uint8(cApiKeyIndex)
 	accountIndex := int64(cAccountIndex)
 
@@ -336,7 +334,7 @@ func SignChangePubKey(cPubKey *C.char, cSkipNonce C.uint8_t, cNonce C.longlong, 
 	ops := getTransactOpts(cSkipNonce, cNonce)
 
 	txInfo, err := c.GetChangePubKeyTransaction(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export SignChangeECDSAPubKey
@@ -364,7 +362,7 @@ func SignChangeECDSAPubKey(cPubKey *C.char, cSkipNonce C.uint8_t, cNonce C.longl
 	ops := getTransactOpts(cSkipNonce, cNonce)
 
 	txInfo, err := c.GetChangeECDSAPubKeyTransaction(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export SignCreateOrder
@@ -410,7 +408,7 @@ func SignCreateOrder(cMarketIndex C.longlong, cClientOrderIndex C.longlong, cBas
 	ops := getIntegratorTransactOptsAll(cIntegratorAccountIndex, cIntegratorTakerFee, cIntegratorMakerFee, cSkipNonce, cNonce, cSelfTradeBehaviorMode, cSelfTradeEqualityMode, C.longlong(txtypes.NilOrderVersion))
 
 	txInfo, err := c.GetCreateOrderTransaction(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export SignCreateGroupedOrders
@@ -458,7 +456,7 @@ func SignCreateGroupedOrders(cGroupingType C.uint8_t, cOrders *C.CreateOrderTxRe
 	ops := getIntegratorTransactOptsAll(cIntegratorAccountIndex, cIntegratorTakerFee, cIntegratorMakerFee, cSkipNonce, cNonce, cSelfTradeBehaviorMode, cSelfTradeEqualityMode, C.longlong(txtypes.NilOrderVersion))
 
 	txInfo, err := c.GetCreateGroupedOrdersTransaction(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export SignCancelOrder
@@ -484,7 +482,7 @@ func SignCancelOrder(cMarketIndex C.longlong, cOrderIndex C.longlong, cSkipNonce
 	ops := getTransactOpts(cSkipNonce, cNonce)
 
 	txInfo, err := c.GetCancelOrderTransaction(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export SignWithdraw
@@ -512,7 +510,7 @@ func SignWithdraw(cAssetIndex C.int, cRouteType C.int, cAmount C.ulonglong, cSki
 	ops := getTransactOpts(cSkipNonce, cNonce)
 
 	txInfo, err := c.GetWithdrawTransaction(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export SignCreateSubAccount
@@ -530,7 +528,7 @@ func SignCreateSubAccount(cSkipNonce C.uint8_t, cNonce C.longlong, cApiKeyIndex 
 	ops := getTransactOpts(cSkipNonce, cNonce)
 
 	txInfo, err := c.GetCreateSubAccountTransaction(ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export SignCancelAllOrders
@@ -556,7 +554,7 @@ func SignCancelAllOrders(cTimeInForce C.int, cTime C.longlong, cCancelAllMarketI
 	ops := getCancelAllTransactOpts(cCancelAllMarketIndex, cSkipNonce, cNonce)
 
 	txInfo, err := c.GetCancelAllOrdersTransaction(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export SignModifyOrder
@@ -592,7 +590,7 @@ func SignModifyOrder(cMarketIndex C.longlong, cIndex C.longlong, cBaseAmount C.l
 	}
 
 	txInfo, err := c.GetModifyOrderTransaction(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export SignTransfer
@@ -654,7 +652,7 @@ func SignTransfer(cToAccountIndex C.longlong, cAssetIndex C.int16_t, cFromRouteT
 	ops := getTransactOpts(cSkipNonce, cNonce)
 
 	txInfo, err := c.GetTransferTransaction(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export SignCreatePublicPool
@@ -682,7 +680,7 @@ func SignCreatePublicPool(cOperatorFee C.longlong, cInitialTotalShares C.int, cM
 	ops := getTransactOpts(cSkipNonce, cNonce)
 
 	txInfo, err := c.GetCreatePublicPoolTransaction(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export SignUpdatePublicPool
@@ -712,7 +710,7 @@ func SignUpdatePublicPool(cPublicPoolIndex C.longlong, cStatus C.int, cOperatorF
 	ops := getTransactOpts(cSkipNonce, cNonce)
 
 	txInfo, err := c.GetUpdatePublicPoolTransaction(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export SignMintShares
@@ -738,7 +736,7 @@ func SignMintShares(cPublicPoolIndex C.longlong, cShareAmount C.longlong, cSkipN
 	ops := getTransactOpts(cSkipNonce, cNonce)
 
 	txInfo, err := c.GetMintSharesTransaction(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export SignBurnShares
@@ -764,7 +762,7 @@ func SignBurnShares(cPublicPoolIndex C.longlong, cShareAmount C.longlong, cSkipN
 	ops := getTransactOpts(cSkipNonce, cNonce)
 
 	txInfo, err := c.GetBurnSharesTransaction(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export SignUpdateLeverage
@@ -792,7 +790,7 @@ func SignUpdateLeverage(cMarketIndex C.longlong, cInitialMarginFraction C.int, c
 	ops := getTransactOpts(cSkipNonce, cNonce)
 
 	txInfo, err := c.GetUpdateLeverageTransaction(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export CreateAuthToken
@@ -846,7 +844,7 @@ func SignUpdateMargin(cMarketIndex C.longlong, cUSDCAmount C.longlong, cDirectio
 	ops := getTransactOpts(cSkipNonce, cNonce)
 
 	txInfo, err := c.GetUpdateMarginTransaction(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export SignStakeAssets
@@ -872,7 +870,7 @@ func SignStakeAssets(cStakingPoolIndex C.longlong, cShareAmount C.longlong, cSki
 	ops := getTransactOpts(cSkipNonce, cNonce)
 
 	txInfo, err := c.GetStakeAssetsTransaction(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export SignUnstakeAssets
@@ -898,7 +896,7 @@ func SignUnstakeAssets(cStakingPoolIndex C.longlong, cShareAmount C.longlong, cS
 	ops := getTransactOpts(cSkipNonce, cNonce)
 
 	txInfo, err := c.GetUnstakeAssetsTransaction(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export SignApproveIntegrator
@@ -930,7 +928,7 @@ func SignApproveIntegrator(cIntegratorIndex C.longlong, cMaxPerpsTakerFee C.uint
 	}
 	ops := getTransactOpts(cSkipNonce, cNonce)
 	txInfo, err := c.GetApproveIntegratorTx(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export SignUpdateAccountConfig
@@ -954,7 +952,7 @@ func SignUpdateAccountConfig(cAccountTradingMode C.uint8_t, cSkipNonce C.uint8_t
 	ops := getTransactOpts(cSkipNonce, cNonce)
 
 	txInfo, err := c.GetUpdateAccountConfigTransaction(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export SignUpdateAccountAssetConfig
@@ -977,7 +975,7 @@ func SignUpdateAccountAssetConfig(cAssetIndex C.int16_t, cAssetMarginMode C.uint
 	ops := getTransactOpts(cSkipNonce, cNonce)
 
 	txInfo, err := c.GetUpdateAccountAssetConfigTransaction(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export SignBinaryOptionsOperatorCreateMarket
@@ -1014,7 +1012,7 @@ func SignBinaryOptionsOperatorCreateMarket(cReq *C.BinaryOptionsOperatorCreateMa
 	ops := getTransactOpts(cSkipNonce, cNonce)
 
 	txInfo, err := c.GetBinaryOptionsOperatorCreateMarketTransaction(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export SignBinaryOptionsOperatorUpdateMarket
@@ -1046,7 +1044,7 @@ func SignBinaryOptionsOperatorUpdateMarket(cReq *C.BinaryOptionsOperatorUpdateMa
 	ops := getTransactOpts(cSkipNonce, cNonce)
 
 	txInfo, err := c.GetBinaryOptionsOperatorUpdateMarketTransaction(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export SignBinaryOptionsOperatorSettleMarket
@@ -1071,7 +1069,7 @@ func SignBinaryOptionsOperatorSettleMarket(cReq *C.BinaryOptionsOperatorSettleMa
 	ops := getTransactOpts(cSkipNonce, cNonce)
 
 	txInfo, err := c.GetBinaryOptionsOperatorSettleMarketTransaction(tx, ops)
-	return convertTxInfoToResponse(txInfo, err)
+	return convertTxInfoToResponse(txInfo, err, c.GetChainId())
 }
 
 //export Free
